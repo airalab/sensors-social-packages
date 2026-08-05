@@ -1,0 +1,14 @@
+# Message with payload = insight (protobuf text format; not the binary wire encoding).
+meta {
+  owner: "4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ"
+}
+insight {
+  temperature_c { plain: 22.1 }
+  humidity_pct { plain: 47.0 }
+  pressure_pa { plain: 101325 }
+  co2_ppm { plain: 850 }
+  location {
+    lat: 55.75
+    lon: 37.62
+  }
+}

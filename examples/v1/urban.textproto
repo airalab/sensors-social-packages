@@ -1,0 +1,18 @@
+# Message with payload = urban (protobuf text format; not the binary wire encoding).
+meta {
+  owner: "4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ"
+  donated_by: ""
+}
+urban {
+  pm10_ug_m3 { plain: 12.5 }
+  pm25_ug_m3 { plain: 8.1 }
+  noise_max_db { plain: 61.2 }
+  noise_avg_db { plain: 48.0 }
+  temperature_c { plain: 21.4 }
+  humidity_pct { plain: 53.2 }
+  pressure_pa { plain: 100870 }
+  location {
+    lat: 51.5074
+    lon: -0.1278
+  }
+}

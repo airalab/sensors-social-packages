@@ -1,0 +1,72 @@
+syntax = "proto3";
+
+package sensors.social.codec.v1;
+
+// Telemetry message body (CPS-aligned: meta + device payload).
+
+// --- Shared ---
+
+// Optional GPS / map coordinates.
+message Location {
+  double lat = 1;
+  double lon = 2;
+}
+
+// A metric that is either a plain number or CPS-encrypted wire string ("e....").
+message MetricValue {
+  oneof kind {
+    double plain = 1;
+    string encrypted = 2; // CPS ciphertext, e.g. e.<base64(json)>
+  }
+}
+
+// Non-measurement metadata (CPS "meta").
+message Meta {
+  // Robonomics SS58 owner address (map grouping / encryption target).
+  string owner = 1;
+  // Optional attribution label (legacy map field; may be dropped later).
+  string donated_by = 2;
+}
+
+// --- Urban ---
+
+// Outdoor / Urban device measurements (Pa for pressure — raw device units).
+message Urban {
+  MetricValue pm10_ug_m3 = 1;       // P1
+  MetricValue pm25_ug_m3 = 2;       // P2
+  MetricValue noise_max_db = 3;
+  MetricValue noise_avg_db = 4;
+  MetricValue temperature_c = 5;
+  MetricValue humidity_pct = 6;
+  MetricValue pressure_pa = 7;      // Pascals (UI may convert to mmHg)
+  MetricValue radiation_ur_h = 8;   // µR/h (RadSens)
+  MetricValue co = 9;
+  MetricValue o3 = 10;
+  MetricValue no2 = 11;
+  MetricValue fast_aqi = 12;
+  MetricValue epa_aqi = 13;
+  Location location = 14;
+}
+
+// --- Insight ---
+
+// Indoor / Insight device measurements.
+message Insight {
+  MetricValue temperature_c = 1;
+  MetricValue humidity_pct = 2;
+  MetricValue pressure_pa = 3;
+  MetricValue co2_ppm = 4;
+  Location location = 5;
+}
+
+// --- Root ---
+
+// Top-level structure for connectivity / map (CPS-aligned: meta + payload).
+message Message {
+  Meta meta = 1;
+  // Device measurements — CPS "payload" role (exactly one branch set).
+  oneof payload {
+    Urban urban = 2;
+    Insight insight = 3;
+  }
+}
