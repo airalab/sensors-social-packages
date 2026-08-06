@@ -1,0 +1,48 @@
+syntax = "proto3";
+
+package sensors.social.codec.v1;
+
+import "common.proto";
+
+// Insight (indoor) sensor telemetry.
+// Designed for indoor environmental monitoring, focusing on
+// climate comfort and air quality parameters.
+
+// Insight V1 measurements.
+// All fields are optional (proto3 semantics: 0/empty = not measured/not available).
+message InsightV1 {
+  // Indoor air temperature in degrees Celsius
+  // Typical comfort range: 18-24°C
+  double temperature_c = 1;
+  
+  // Relative humidity as percentage (0-100%)
+  // Typical comfort range: 30-60% RH
+  double humidity_pct = 2;
+  
+  // Atmospheric pressure in Pascals
+  // Typical range: 95000-105000 Pa (950-1050 hPa)
+  // Note: Store raw Pascals; UI converts to mmHg (×0.00750062) if needed
+  double pressure_pa = 3;
+  
+  // Carbon dioxide concentration in parts per million (ppm)
+  // Typical ranges: <400=Outdoor, 400-1000=Good, 1000-2000=Acceptable,
+  // >2000=Poor ventilation, >5000=Immediately hazardous
+  double co2_ppm = 4;
+  
+  // Geographic location of the sensor
+  Location location = 5;
+}
+
+// Insight payload with optional encryption support.
+// Sensors can send measurements either in plain format or encrypted
+// using Robonomics CPS encryption for privacy.
+message Insight {
+  oneof kind {
+    // Encrypted measurements using CPS AEAD encryption
+    // The ciphertext contains a encrypted serialized InsightV1 message
+    EncryptedData encrypted = 1;
+
+    // Plain (unencrypted) measurements, all values readable
+    InsightV1 plain = 2;
+  }
+}

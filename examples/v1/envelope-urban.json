@@ -1,0 +1,8 @@
+{
+  "_comment": "SignedEnvelope example with plain urban measurements. In JSON, message is base64-encoded protobuf bytes.",
+  "sensor_id": "4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ",
+  "timestamp": "2024-08-06T12:34:56.789Z",
+  "nonce": "VVDkAOKbQdSnFkRmVUQAAA==",
+  "signature": "c29tZWJhc2U2NGVuY29kZWRzaWduYXR1cmVieXRlczY0Ynl0ZXNsb25nZm9yZWQyNTUxOXNpZ25hdHVyZQ==",
+  "message": "CiRqQg0chFVjGzerxb0xYNkyCrTRHuqPV8M2C/G8JNSHXWjWsZYSRgoSCgpAAAAAAEBJQBkAAAAAAEBJQBEzMzMzMzM1QBkzMzMzM0BJQCEAAAAAAHGYQCpAChJAZmZmZmZmSUARmpmZmZlpwr4aEAoYAAAAAAAAAAAAQBEAAAAAAEB2wL4="
+}

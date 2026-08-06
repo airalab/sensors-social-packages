@@ -1,0 +1,27 @@
+# Source files (only ship compiled dist/)
+src/
+gen/
+tsconfig.json
+
+# Proto files are included (via "files" in package.json)
+# but build artifacts are not
+*.tsbuildinfo
+
+# Examples and docs for reference
+examples/
+docs/
+
+# Development files
+.gitignore
+.vscode/
+.idea/
+
+# Tests
+*.spec.ts
+*.test.ts
+__tests__/
+coverage/
+
+# Misc
+*.log
+.DS_Store
