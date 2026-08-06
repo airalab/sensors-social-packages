@@ -1,19 +1,17 @@
 import {
-  Message,
-  Meta,
-  UrbanPayload,
+  pb,
   Urban,
-  InsightPayload,
+  UrbanPayload,
   Insight,
-  Location
+  InsightPayload
 } from '../src/index';
 
 describe('Basic Message Creation', () => {
   test('Create simple urban message with public data', () => {
-    const msg = new Message();
+    const msg = new pb.Message();
     
     // Set metadata
-    const meta = new Meta();
+    const meta = new pb.Meta();
     const ownerBytes = Buffer.from('test_owner_address_32_bytes_long!');
     meta.setOwner(ownerBytes);
     msg.setMetadata(meta);
@@ -26,7 +24,7 @@ describe('Basic Message Creation', () => {
     pm25.setPm25UgM3(12.5);
     
     const location = new Urban();
-    const loc = new Location();
+    const loc = new pb.Location();
     loc.setLat(51.5074);
     loc.setLon(-0.1278);
     loc.setHeightM(11);
@@ -45,7 +43,7 @@ describe('Basic Message Creation', () => {
     expect(bytes.length).toBeGreaterThan(0);
     
     // Deserialize
-    const decoded = Message.deserializeBinary(bytes);
+    const decoded = pb.Message.deserializeBinary(bytes);
     expect(decoded.getMetadata()?.getOwner_asU8()).toEqual(ownerBytes);
     
     const decodedUrban = decoded.getUrban();
@@ -68,10 +66,10 @@ describe('Basic Message Creation', () => {
   });
   
   test('Create simple insight message with public data', () => {
-    const msg = new Message();
+    const msg = new pb.Message();
     
     // Set metadata
-    const meta = new Meta();
+    const meta = new pb.Meta();
     const ownerBytes = Buffer.from('test_owner_address_32_bytes_long!');
     meta.setOwner(ownerBytes);
     msg.setMetadata(meta);
@@ -99,7 +97,7 @@ describe('Basic Message Creation', () => {
     expect(bytes.length).toBeGreaterThan(0);
     
     // Deserialize
-    const decoded = Message.deserializeBinary(bytes);
+    const decoded = pb.Message.deserializeBinary(bytes);
     const decodedInsight = decoded.getInsight();
     expect(decodedInsight).toBeDefined();
     

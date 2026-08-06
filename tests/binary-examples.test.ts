@@ -1,7 +1,9 @@
 import {
   Message,
   SignedEnvelope,
-  UrbanProtected
+  pb,
+  MetaCodec,
+  EnvelopeCodec
 } from '../src/index';
 import * as fs from 'fs';
 import * as path from 'path';
@@ -100,7 +102,7 @@ describe('Binary Encoded Examples', () => {
     
     // Simulate decryption (in reality, this would be encrypted)
     const ciphertext = encrypted.getCiphertext_asU8();
-    const urbanProtected = UrbanProtected.deserializeBinary(ciphertext);
+    const urbanProtected = pb.UrbanProtected.deserializeBinary(ciphertext);
     const protectedMeasurements = urbanProtected.getProtectedList();
     
     expect(protectedMeasurements.length).toBeGreaterThan(0);
@@ -143,7 +145,7 @@ describe('Binary Encoded Examples', () => {
     expect(publicList.length).toBeGreaterThan(0);
   });
   
-  test('Binary files match their JSON counterparts in structure', () => {
+  test('urban.bin matches urban.json structure and values', () => {
     // Load urban.bin
     const urbanBinPath = path.join(__dirname, '../examples/v1/urban.bin');
     const urbanBin = fs.readFileSync(urbanBinPath);
@@ -153,20 +155,134 @@ describe('Binary Encoded Examples', () => {
     const urbanJsonPath = path.join(__dirname, '../examples/v1/urban.json');
     const urbanJson = JSON.parse(fs.readFileSync(urbanJsonPath, 'utf-8'));
     
+    // Compare metadata
+    const meta = urbanMsg.getMetadata();
+    expect(meta).toBeDefined();
+    expect(MetaCodec.getOwnerAddress(meta!)).toBe(urbanJson.metadata.owner);
+    
     // Compare structure
     expect(urbanMsg.hasUrban()).toBe(true);
     expect(urbanJson.urban).toBeDefined();
     
-    const binaryPublicCount = urbanMsg.getUrban()?.getPublicList().length || 0;
-    const jsonPublicCount = urbanJson.urban.public.length;
+    const binaryPublicList = urbanMsg.getUrban()?.getPublicList() || [];
+    const jsonPublicList = urbanJson.urban.public;
     
-    // Should have similar number of measurements
-    // (may not be exact due to example generation differences)
-    expect(binaryPublicCount).toBeGreaterThan(0);
-    expect(jsonPublicCount).toBeGreaterThan(0);
+    // Should have same number of measurements
+    expect(binaryPublicList.length).toBe(jsonPublicList.length);
+    
+    // Verify each measurement matches
+    binaryPublicList.forEach((binSensor, idx) => {
+      const jsonSensor = jsonPublicList[idx];
+      
+      if (binSensor.hasPm10UgM3()) {
+        expect(jsonSensor.pm10_ug_m3).toBeDefined();
+        expect(binSensor.getPm10UgM3()).toBeCloseTo(jsonSensor.pm10_ug_m3, 1);
+      }
+      if (binSensor.hasPm25UgM3()) {
+        expect(jsonSensor.pm25_ug_m3).toBeDefined();
+        expect(binSensor.getPm25UgM3()).toBeCloseTo(jsonSensor.pm25_ug_m3, 1);
+      }
+      if (binSensor.hasNoiseMaxDb()) {
+        expect(jsonSensor.noise_max_db).toBeDefined();
+        expect(binSensor.getNoiseMaxDb()).toBeCloseTo(jsonSensor.noise_max_db, 1);
+      }
+      if (binSensor.hasNoiseAvgDb()) {
+        expect(jsonSensor.noise_avg_db).toBeDefined();
+        expect(binSensor.getNoiseAvgDb()).toBeCloseTo(jsonSensor.noise_avg_db, 1);
+      }
+      if (binSensor.hasTemperatureC()) {
+        expect(jsonSensor.temperature_c).toBeDefined();
+        expect(binSensor.getTemperatureC()).toBeCloseTo(jsonSensor.temperature_c, 1);
+      }
+      if (binSensor.hasHumidityPct()) {
+        expect(jsonSensor.humidity_pct).toBeDefined();
+        expect(binSensor.getHumidityPct()).toBeCloseTo(jsonSensor.humidity_pct, 1);
+      }
+      if (binSensor.hasPressurePa()) {
+        expect(jsonSensor.pressure_pa).toBeDefined();
+        expect(binSensor.getPressurePa()).toBe(jsonSensor.pressure_pa);
+      }
+      if (binSensor.hasRadiationUrH()) {
+        expect(jsonSensor.radiation_ur_h).toBeDefined();
+        expect(binSensor.getRadiationUrH()).toBeCloseTo(jsonSensor.radiation_ur_h, 1);
+      }
+    });
   });
   
-  test('All binary examples are valid protobuf', () => {
+  test('insight.bin matches insight.json structure and values', () => {
+    // Load insight.bin
+    const insightBinPath = path.join(__dirname, '../examples/v1/insight.bin');
+    const insightBin = fs.readFileSync(insightBinPath);
+    const insightMsg = Message.deserializeBinary(insightBin);
+    
+    // Load insight.json
+    const insightJsonPath = path.join(__dirname, '../examples/v1/insight.json');
+    const insightJson = JSON.parse(fs.readFileSync(insightJsonPath, 'utf-8'));
+    
+    // Compare metadata
+    const meta = insightMsg.getMetadata();
+    expect(meta).toBeDefined();
+    expect(MetaCodec.getOwnerAddress(meta!)).toBe(insightJson.metadata.owner);
+    
+    // Compare structure
+    expect(insightMsg.hasInsight()).toBe(true);
+    expect(insightJson.insight).toBeDefined();
+    
+    const binaryPublicList = insightMsg.getInsight()?.getPublicList() || [];
+    const jsonPublicList = insightJson.insight.public;
+    
+    // Should have same number of measurements
+    expect(binaryPublicList.length).toBe(jsonPublicList.length);
+    
+    // Verify each measurement matches
+    binaryPublicList.forEach((binSensor, idx) => {
+      const jsonSensor = jsonPublicList[idx];
+      
+      if (binSensor.hasTemperatureC()) {
+        expect(jsonSensor.temperature_c).toBeDefined();
+        expect(binSensor.getTemperatureC()).toBeCloseTo(jsonSensor.temperature_c, 1);
+      }
+      if (binSensor.hasHumidityPct()) {
+        expect(jsonSensor.humidity_pct).toBeDefined();
+        expect(binSensor.getHumidityPct()).toBeCloseTo(jsonSensor.humidity_pct, 1);
+      }
+      if (binSensor.hasPressurePa()) {
+        expect(jsonSensor.pressure_pa).toBeDefined();
+        expect(binSensor.getPressurePa()).toBe(jsonSensor.pressure_pa);
+      }
+      if (binSensor.hasCo2Ppm()) {
+        expect(jsonSensor.co2_ppm).toBeDefined();
+        expect(binSensor.getCo2Ppm()).toBe(jsonSensor.co2_ppm);
+      }
+      if (binSensor.hasLocation()) {
+        expect(jsonSensor.location).toBeDefined();
+        const binLoc = binSensor.getLocation();
+        expect(binLoc?.getLat()).toBeCloseTo(jsonSensor.location.lat, 2);
+        expect(binLoc?.getLon()).toBeCloseTo(jsonSensor.location.lon, 2);
+        expect(binLoc?.getHeightM()).toBe(jsonSensor.location.height_m);
+      }
+    });
+  });
+  
+  test('envelope-urban.bin matches envelope-urban.json structure and values', () => {
+    // Load envelope-urban.bin
+    const envelopeBinPath = path.join(__dirname, '../examples/v1/envelope-urban.bin');
+    const envelopeBin = fs.readFileSync(envelopeBinPath);
+    const envelope = SignedEnvelope.deserializeBinary(envelopeBin);
+    
+    // Load envelope-urban.json
+    const envelopeJsonPath = path.join(__dirname, '../examples/v1/envelope-urban.json');
+    const envelopeJson = JSON.parse(fs.readFileSync(envelopeJsonPath, 'utf-8'));
+    
+    // Compare envelope fields using codec helpers
+    expect(EnvelopeCodec.getSensorIdAddress(envelope)).toBe(envelopeJson.sensor_id);
+    expect(EnvelopeCodec.getTimestampIso(envelope)).toBe(envelopeJson.timestamp);
+    expect(EnvelopeCodec.getNonceBase64(envelope)).toBe(envelopeJson.nonce);
+    expect(EnvelopeCodec.getSignatureBase64(envelope)).toBe(envelopeJson.signature);
+    expect(EnvelopeCodec.getMessageBase64(envelope)).toBe(envelopeJson.message);
+  });
+  
+  test('Binary files are valid protobuf', () => {
     const examples = [
       'urban.bin',
       'insight.bin',
@@ -179,7 +295,7 @@ describe('Binary Encoded Examples', () => {
       
       // Should not throw when deserializing
       expect(() => {
-        Message.deserializeBinary(binData);
+        pb.Message.deserializeBinary(binData);
       }).not.toThrow();
     });
     
@@ -188,7 +304,7 @@ describe('Binary Encoded Examples', () => {
     const envData = fs.readFileSync(envPath);
     
     expect(() => {
-      SignedEnvelope.deserializeBinary(envData);
+      pb.SignedEnvelope.deserializeBinary(envData);
     }).not.toThrow();
   });
   
@@ -197,7 +313,7 @@ describe('Binary Encoded Examples', () => {
     const binData = fs.readFileSync(binPath);
     
     // Deserialize
-    const msg = Message.deserializeBinary(binData);
+    const msg = pb.Message.deserializeBinary(binData);
     
     // Re-serialize
     const reSerialized = msg.serializeBinary();

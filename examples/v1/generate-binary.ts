@@ -19,13 +19,10 @@ function base64ToBytes(base64: string): Uint8Array {
   return Buffer.from(base64, 'base64');
 }
 
-// Helper to convert SS58 address to bytes (simplified, real impl would use actual SS58 decoding)
+// Helper to convert SS58 address string to UTF-8 bytes
+// The proto stores SS58 addresses as UTF-8 encoded strings, not decoded public keys
 function ss58ToBytes(address: string): Uint8Array {
-  // For demo purposes, we'll create a 32-byte hash
-  // In production, use proper SS58 decoding library
-  const hash = Buffer.alloc(32);
-  Buffer.from(address).copy(hash);
-  return hash;
+  return Buffer.from(address, 'utf-8');
 }
 
 // Generate urban.bin - simple public message
@@ -39,8 +36,17 @@ function generateUrbanBin() {
   const urbanPayload = new UrbanPayload();
   urbanPayload.addPublic(new Urban().setPm10UgM3(12.5));
   urbanPayload.addPublic(new Urban().setPm25UgM3(8.1));
+  urbanPayload.addPublic(new Urban().setNoiseMaxDb(61.2));
+  urbanPayload.addPublic(new Urban().setNoiseAvgDb(48.0));
   urbanPayload.addPublic(new Urban().setTemperatureC(21.4));
   urbanPayload.addPublic(new Urban().setHumidityPct(53.2));
+  urbanPayload.addPublic(new Urban().setPressurePa(100870));
+  urbanPayload.addPublic(new Urban().setRadiationUrH(15.2));
+  urbanPayload.addPublic(new Urban().setCo(0.8));
+  urbanPayload.addPublic(new Urban().setO3(45.3));
+  urbanPayload.addPublic(new Urban().setNo2(32.1));
+  urbanPayload.addPublic(new Urban().setFastAqi(42.0));
+  urbanPayload.addPublic(new Urban().setEpaAqi(38.0));
   
   const location = new Urban();
   const loc = new Location();
@@ -70,6 +76,14 @@ function generateInsightBin() {
   insightPayload.addPublic(new Insight().setHumidityPct(47.0));
   insightPayload.addPublic(new Insight().setPressurePa(101325));
   insightPayload.addPublic(new Insight().setCo2Ppm(850));
+  
+  const location = new Insight();
+  const loc = new Location();
+  loc.setLat(55.75);
+  loc.setLon(37.62);
+  loc.setHeightM(156);
+  location.setLocation(loc);
+  insightPayload.addPublic(location);
   
   msg.setInsight(insightPayload);
   
@@ -114,24 +128,13 @@ function generateUrbanEncryptedBin() {
 
 // Generate envelope-urban.bin - signed envelope
 function generateEnvelopeUrbanBin() {
-  // First create the message
-  const msg = new Message();
-  
-  const meta = new Meta();
-  meta.setOwner(ss58ToBytes('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ'));
-  msg.setMetadata(meta);
-  
-  const urbanPayload = new UrbanPayload();
-  urbanPayload.addPublic(new Urban().setTemperatureC(21.4));
-  urbanPayload.addPublic(new Urban().setPm25UgM3(12.5));
-  
-  msg.setUrban(urbanPayload);
-  const messageBytes = msg.serializeBinary();
+  // Read the already generated urban.bin as the message content
+  const messageBytes = fs.readFileSync(path.join(__dirname, 'urban.bin'));
   
   // Wrap in envelope
   const envelope = new SignedEnvelope();
   envelope.setSensorId(ss58ToBytes('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ'));
-  envelope.setTimestamp(1722951896789); // 2024-08-06T12:34:56.789Z
+  envelope.setTimestamp(1722947696789); // 2024-08-06T12:34:56.789Z
   envelope.setNonce(Buffer.from('VVDkAOKbQdSnFkRmVUQAAA==', 'base64'));
   envelope.setSignature(Buffer.from('c29tZWJhc2U2NGVuY29kZWRzaWduYXR1cmVieXRlczY0Ynl0ZXNsb25nZm9yZWQyNTUxOXNpZ25hdHVyZQ==', 'base64'));
   envelope.setMessage(messageBytes);

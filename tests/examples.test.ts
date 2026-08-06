@@ -1,4 +1,3 @@
-import { Message } from '../src/index';
 import * as fs from 'fs';
 import * as path from 'path';
 

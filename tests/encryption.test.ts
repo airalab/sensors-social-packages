@@ -1,18 +1,16 @@
 import {
-  Message,
-  Meta,
-  UrbanPayload,
+  pb,
   Urban,
-  UrbanProtected,
-  EncryptedData
+  UrbanPayload,
+  UrbanProtected
 } from '../src/index';
 
 describe('Encryption and Protected Sections', () => {
   test('Create message with protected section', () => {
-    const msg = new Message();
+    const msg = new pb.Message();
     
     // Set metadata
-    const meta = new Meta();
+    const meta = new pb.Meta();
     const ownerBytes = Buffer.from('test_owner_address_32_bytes_long!');
     meta.setOwner(ownerBytes);
     msg.setMetadata(meta);
@@ -33,7 +31,7 @@ describe('Encryption and Protected Sections', () => {
     // Simulate encryption (in real usage, this would be actual encryption)
     const protectedBytes = protected1.serializeBinary();
     
-    const encrypted = new EncryptedData();
+    const encrypted = new pb.EncryptedData();
     encrypted.setVersion(1);
     encrypted.setAlgorithm('xchacha20');
     encrypted.setFrom(Buffer.from('sensor_pubkey_32_bytes_long_here'));
@@ -48,7 +46,7 @@ describe('Encryption and Protected Sections', () => {
     expect(bytes).toBeInstanceOf(Uint8Array);
     
     // Deserialize
-    const decoded = Message.deserializeBinary(bytes);
+    const decoded = pb.Message.deserializeBinary(bytes);
     const decodedUrban = decoded.getUrban();
     
     // Check public data
@@ -74,9 +72,9 @@ describe('Encryption and Protected Sections', () => {
   });
   
   test('Create fully private message', () => {
-    const msg = new Message();
+    const msg = new pb.Message();
     
-    const meta = new Meta();
+    const meta = new pb.Meta();
     meta.setOwner(Buffer.from('owner_32_bytes_long_address_here'));
     msg.setMetadata(meta);
     
@@ -90,7 +88,7 @@ describe('Encryption and Protected Sections', () => {
     protected1.addProtected(new Urban().setPm25UgM3(12.5));
     protected1.addProtected(new Urban().setNoiseMaxDb(65.0));
     
-    const encrypted = new EncryptedData();
+    const encrypted = new pb.EncryptedData();
     encrypted.setVersion(1);
     encrypted.setAlgorithm('xchacha20');
     encrypted.setFrom(Buffer.from('sensor_key_32_bytes_long_here!!!'));
@@ -102,7 +100,7 @@ describe('Encryption and Protected Sections', () => {
     
     // Serialize and deserialize
     const bytes = msg.serializeBinary();
-    const decoded = Message.deserializeBinary(bytes);
+    const decoded = pb.Message.deserializeBinary(bytes);
     const decodedUrban = decoded.getUrban();
     
     // No public data
@@ -113,9 +111,9 @@ describe('Encryption and Protected Sections', () => {
   });
   
   test('Create mixed message (public + multiple protected sections)', () => {
-    const msg = new Message();
+    const msg = new pb.Message();
     
-    const meta = new Meta();
+    const meta = new pb.Meta();
     meta.setOwner(Buffer.from('owner_32_bytes_long_address_here'));
     msg.setMetadata(meta);
     
@@ -130,7 +128,7 @@ describe('Encryption and Protected Sections', () => {
     protected1.addProtected(new Urban().setNoiseMaxDb(85.2));
     protected1.addProtected(new Urban().setNoiseAvgDb(68.5));
     
-    const encrypted1 = new EncryptedData();
+    const encrypted1 = new pb.EncryptedData();
     encrypted1.setVersion(1);
     encrypted1.setAlgorithm('xchacha20');
     encrypted1.setFrom(Buffer.from('sensor_key_32_bytes_long_here!!!'));
@@ -144,7 +142,7 @@ describe('Encryption and Protected Sections', () => {
     protected2.addProtected(new Urban().setPm25UgM3(12.5));
     protected2.addProtected(new Urban().setNoiseMaxDb(85.2));
     
-    const encrypted2 = new EncryptedData();
+    const encrypted2 = new pb.EncryptedData();
     encrypted2.setVersion(1);
     encrypted2.setAlgorithm('aesgcm256');
     encrypted2.setFrom(Buffer.from('sensor_key_32_bytes_long_here!!!'));
@@ -156,7 +154,7 @@ describe('Encryption and Protected Sections', () => {
     
     // Serialize and deserialize
     const bytes = msg.serializeBinary();
-    const decoded = Message.deserializeBinary(bytes);
+    const decoded = pb.Message.deserializeBinary(bytes);
     const decodedUrban = decoded.getUrban();
     
     // Check structure
