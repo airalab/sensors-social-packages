@@ -1,22 +1,48 @@
-# Message with payload = urban (protobuf text format; not the binary wire encoding).
+# Message with public urban measurements (protobuf text format; not the binary wire encoding).
 metadata {
   owner: "\x6a\x42\x0d\x1c\x84\x55\x63\x1b\x37\xab\xc5\xbd\x31\x60\xd9\x32\x0c\xb4\xd1\x1e\xea\x8f\x57\xc3\x36\x0b\xf1\xbc\x24\xd4\x87\x5d\x68\xd6\xb1\x96"
 }
 urban {
-  plain {
+  public {
     pm10_ug_m3: 12.5
+  }
+  public {
     pm25_ug_m3: 8.1
+  }
+  public {
     noise_max_db: 61.2
+  }
+  public {
     noise_avg_db: 48.0
+  }
+  public {
     temperature_c: 21.4
+  }
+  public {
     humidity_pct: 53.2
+  }
+  public {
     pressure_pa: 100870
+  }
+  public {
     radiation_ur_h: 15.2
+  }
+  public {
     co: 0.8
+  }
+  public {
     o3: 45.3
+  }
+  public {
     no2: 32.1
+  }
+  public {
     fast_aqi: 42.0
+  }
+  public {
     epa_aqi: 38.0
+  }
+  public {
     location {
       lat: 51.5074
       lon: -0.1278

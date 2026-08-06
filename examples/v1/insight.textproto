@@ -1,14 +1,26 @@
-# Message with payload = insight (protobuf text format; not the binary wire encoding).
-meta {
-  owner: "4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ"
+# Message with public insight measurements (protobuf text format; not the binary wire encoding).
+metadata {
+  owner: "\x6a\x42\x0d\x1c\x84\x55\x63\x1b\x37\xab\xc5\xbd\x31\x60\xd9\x32\x0c\xb4\xd1\x1e\xea\x8f\x57\xc3\x36\x0b\xf1\xbc\x24\xd4\x87\x5d\x68\xd6\xb1\x96"
 }
 insight {
-  temperature_c { plain: 22.1 }
-  humidity_pct { plain: 47.0 }
-  pressure_pa { plain: 101325 }
-  co2_ppm { plain: 850 }
-  location {
-    lat: 55.75
-    lon: 37.62
+  public {
+    temperature_c: 22.1
+  }
+  public {
+    humidity_pct: 47.0
+  }
+  public {
+    pressure_pa: 101325
+  }
+  public {
+    co2_ppm: 850
+  }
+  public {
+    location {
+      lat: 55.75
+      lon: 37.62
+      height_m: 156
+    }
   }
 }
+

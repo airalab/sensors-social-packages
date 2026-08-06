@@ -11,22 +11,19 @@ import "insight.proto";
 // and the sensors.social map infrastructure.
 //
 // For HTTP transport with connectivity layer, use SignedEnvelope (see envelope.proto).
-//
-// Schema version: v1 (2024-08-06)
-// Breaking changes require new package version (v2, v3, etc.)
 
 // Root telemetry message.
 // Contains metadata and device measurements.
 message Message {
-  // Metadata, does not contain measurement data
+  // Metadata; does not contain measurement data.
   Meta metadata = 1;
   
-  // Device measurements
-  oneof measurements {
+  // Device measurements.
+  oneof payload {
     // Outdoor/urban environmental monitoring
-    Urban urban = 2;
+    UrbanPayload urban = 2;
     
     // Indoor environmental monitoring
-    Insight insight = 3;
+    InsightPayload insight = 3;
   }
 }

@@ -1,15 +1,25 @@
 {
-  "_comment": "JSON view of proto Message with plain insight payload (not the signed wire format)",
+  "_comment": "JSON view of proto Message with public insight measurements (not the signed wire format)",
   "metadata": {
     "owner": "4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ"
   },
   "insight": {
-    "plain": {
-      "temperature_c": 22.1,
-      "humidity_pct": 47.0,
-      "pressure_pa": 101325,
-      "co2_ppm": 850,
-      "location": { "lat": 55.75, "lon": 37.62, "height_m": 156 }
-    }
+    "public": [
+      {
+        "temperature_c": 22.1
+      },
+      {
+        "humidity_pct": 47.0
+      },
+      {
+        "pressure_pa": 101325
+      },
+      {
+        "co2_ppm": 850
+      },
+      {
+        "location": { "lat": 55.75, "lon": 37.62, "height_m": 156 }
+      }
+    ]
   }
 }

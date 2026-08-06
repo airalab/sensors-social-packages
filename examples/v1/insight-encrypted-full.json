@@ -4,12 +4,14 @@
     "owner": "4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ"
   },
   "insight": {
-    "encrypted": {
-      "version": 1,
-      "algorithm": "aesgcm256",
-      "from": "4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ",
-      "nonce": "cmFuZG9tbm9uY2U=",
-      "ciphertext": "ZW5jcnlwdGVkX2luc2lnaHRfcGF5bG9hZF9kYXRhX3dpdGhfdGFn"
-    }
+    "protected": [
+      {
+        "version": 1,
+        "algorithm": "aesgcm256",
+        "from": "4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ",
+        "nonce": "cmFuZG9tbm9uY2U=",
+        "ciphertext": "ZW5jcnlwdGVkX2luc2lnaHRfcGF5bG9hZF9kYXRhX3dpdGhfdGFn"
+      }
+    ]
   }
 }

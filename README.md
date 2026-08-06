@@ -14,7 +14,7 @@ npm install @sensors-social/codec
 ## Usage
 
 ```typescript
-import { Message, Meta, Urban, UrbanV1, Location } from '@sensors-social/codec';
+import { Message, Meta, UrbanPayload, Urban, Location } from '@sensors-social/codec';
 
 // Create a message
 const msg = new Message();
@@ -22,28 +22,85 @@ const meta = new Meta();
 meta.setOwner(ownerPublicKeyBytes); // 32 bytes Ed25519 public key
 msg.setMetadata(meta);
 
-// Create urban measurements
-const urbanV1 = new UrbanV1();
-urbanV1.setTemperatureC(22.5);
-urbanV1.setHumidityPct(65);
-urbanV1.setPm25UgM3(12.5);
+// Create urban measurements - each sensor reading is a separate Urban message with oneof
+const temp = new Urban();
+temp.setTemperatureC(22.5);
 
-const location = new Location();
-location.setLat(51.5074);
-location.setLon(-0.1278);
-location.setHeightM(11);
-urbanV1.setLocation(location);
+const humidity = new Urban();
+humidity.setHumidityPct(65);
 
-// Wrap in Urban with plain (unencrypted) format
-const urban = new Urban();
-urban.setPlain(urbanV1);
-msg.setUrban(urban);
+const pm25 = new Urban();
+pm25.setPm25UgM3(12.5);
+
+const location = new Urban();
+const loc = new Location();
+loc.setLat(51.5074);
+loc.setLon(-0.1278);
+loc.setHeightM(11);
+location.setLocation(loc);
+
+// Add all measurements as public (visible to all)
+const urbanPayload = new UrbanPayload();
+urbanPayload.addPublic(temp);
+urbanPayload.addPublic(humidity);
+urbanPayload.addPublic(pm25);
+urbanPayload.addPublic(location);
+msg.setUrban(urbanPayload);
 
 // Serialize to binary
 const bytes = msg.serializeBinary();
 
 // Deserialize from binary
 const decoded = Message.deserializeBinary(bytes);
+```
+
+### With Protected Sections
+
+```typescript
+import { Message, UrbanPayload, Urban, UrbanProtected, EncryptedData } from '@sensors-social/codec';
+
+const urbanPayload = new UrbanPayload();
+
+// Public measurements (visible to everyone) - each sensor is a separate Urban message
+const temp = new Urban();
+temp.setTemperatureC(22.5);
+urbanPayload.addPublic(temp);
+
+const pm25 = new Urban();
+pm25.setPm25UgM3(12.5);
+urbanPayload.addPublic(pm25);
+
+// Protected section for recipient 1
+// Create UrbanProtected message with measurements to encrypt
+const protected1 = new UrbanProtected();
+const privTemp1 = new Urban();
+privTemp1.setTemperatureC(23.1);
+protected1.addProtected(privTemp1);
+
+const encrypted1 = new EncryptedData();
+encrypted1.setVersion(1);
+encrypted1.setAlgorithm('xchacha20');
+encrypted1.setFrom(sensorPublicKeyBytes);
+encrypted1.setNonce(nonce1);
+encrypted1.setCiphertext(encrypt(protected1.serializeBinary())); // Serialize UrbanProtected
+urbanPayload.addProtected(encrypted1);
+
+// Protected section for recipient 2
+const protected2 = new UrbanProtected();
+const privPm25 = new Urban();
+privPm25.setPm25UgM3(15.8);
+protected2.addProtected(privPm25);
+
+const encrypted2 = new EncryptedData();
+encrypted2.setVersion(1);
+encrypted2.setAlgorithm('xchacha20');
+encrypted2.setFrom(sensorPublicKeyBytes);
+encrypted2.setNonce(nonce2);
+encrypted2.setCiphertext(encrypt(protected2.serializeBinary())); // Serialize UrbanProtected
+urbanPayload.addProtected(encrypted2);
+
+const msg = new Message();
+msg.setUrban(urbanPayload);
 ```
 
 ### HTTP Transport with SignedEnvelope
@@ -112,10 +169,36 @@ const metadata = message.getMetadata();
 const owner = metadata?.getOwner();
 
 // Access measurements
-const urban = message.getUrban();
-if (urban?.getPlain()) {
-  const temp = urban.getPlain()?.getTemperatureC();
-  // ... process measurements
+const urbanPayload = message.getUrban();
+
+// Public measurements (always accessible) - each is a separate Urban message
+const publicList = urbanPayload?.getPublicList() || [];
+for (const measurement of publicList) {
+  if (measurement.hasTemperatureC()) {
+    const temp = measurement.getTemperatureC();
+    // ... process temperature
+  }
+  if (measurement.hasPm25UgM3()) {
+    const pm25 = measurement.getPm25UgM3();
+    // ... process PM2.5
+  }
+  if (measurement.hasLocation()) {
+    const location = measurement.getLocation();
+    // ... process location
+  }
+}
+
+// Protected sections (requires decryption)
+const protectedSections = urbanPayload?.getProtectedList() || [];
+for (const encrypted of protectedSections) {
+  // Try to decrypt with recipient's private key
+  const decryptedBytes = tryDecrypt(encrypted, recipientPrivateKey);
+  if (decryptedBytes) {
+    // Ciphertext contains serialized UrbanProtected message
+    const urbanProtected = UrbanProtected.deserializeBinary(decryptedBytes);
+    const measurements = urbanProtected.getProtectedList();
+    // ... process decrypted measurements
+  }
 }
 ```
 
@@ -155,12 +238,12 @@ Aligned with [CPS Data Privacy Model](https://github.com/airalab/robonomics/tree
 | Field          | Role                                                                             |
 | -------------- | -------------------------------------------------------------------------------- |
 | `metadata`     | Non-measurement info (`owner`)                                                   |
-| `measurements` | `oneof`: `urban` **or** `insight` (measurement sets differ; includes `location`) |
+| `payload` | `oneof`: `urban` **or** `insight` (measurement sets differ; includes `location`) |
 
 ```protobuf
 message Message {
   Meta metadata = 1;
-  oneof measurements {
+  oneof payload {
     Urban urban = 2;
     Insight insight = 3;
   }
@@ -182,5 +265,5 @@ How the blob is signed and wrapped in HTTP is defined by the [sensors-connectivi
 
 | Measurements branch | Typical metrics                                    |
 | ------------------- | -------------------------------------------------- |
-| `Urban`             | PM, noise, climate, gases/AQI, radiation, location |
-| `Insight`           | Indoor climate, CO₂, location                      |
+| `Urban`             | PM, noise, climate, gases/AQI, radiation, location (supports public + protected sections) |
+| `Insight`           | Indoor climate, CO₂, location (supports public + protected sections) |
