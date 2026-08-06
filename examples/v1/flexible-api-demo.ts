@@ -1,10 +1,11 @@
+import { create } from '@bufbuild/protobuf';
 import {
   Message,
   Meta,
   SignedEnvelope,
   EncryptedData,
-  Urban,
-  UrbanPayload
+  UrbanSchema,
+  UrbanPayloadSchema
 } from '@sensors-social/codec';
 
 // Example 1: Using wrapper with SS58 strings and base64 strings
@@ -13,10 +14,9 @@ const message = new Message();
 
 const meta = new Meta();
 // Can set owner as SS58 string directly
-meta.setOwner('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ');
-message.setMetadata(meta);
+meta.owner = '4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ';
+message.metadata = meta;
 
-console.log('Owner:', meta.getOwnerAddress());
 console.log('Owner (property):', meta.owner);
 
 // Example 2: Using wrapper with byte arrays (same as pb types)
@@ -25,89 +25,79 @@ const meta2 = new Meta();
 // Can also set as bytes (like original protobuf API)
 const ownerBytes = Buffer.from('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ', 'utf-8');
 meta2.setOwner(ownerBytes);
-console.log('Owner from bytes:', meta2.getOwnerAddress());
+console.log('Owner from bytes:', meta2.owner);
 
 // Example 3: SignedEnvelope with flexible setters
 console.log('\n=== Example 3: SignedEnvelope with multiple formats ===');
 const envelope = new SignedEnvelope();
 
 // SS58 string for sensor_id
-envelope.setSensorId('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ');
+envelope.sensorId = '4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ';
 
 // ISO string for timestamp
-envelope.setTimestamp('2024-08-06T12:34:56.789Z');
+envelope.timestamp = '2024-08-06T12:34:56.789Z';
 // Or milliseconds
-// envelope.setTimestamp(1722947696789);
+// envelope.timestampMs = 1722947696789;
 
 // Base64 string for nonce
-envelope.setNonce('VVDkAOKbQdSnFkRmVUQAAA==');
+envelope.nonce = 'VVDkAOKbQdSnFkRmVUQAAA==';
 // Or bytes
 // envelope.setNonce(new Uint8Array([0x55, 0x50, ...]));
 
 // Base64 string for signature
-envelope.setSignature('c29tZWJhc2U2NGVuY29kZWRzaWduYXR1cmU=');
+envelope.signature = 'c29tZWJhc2U2NGVuY29kZWRzaWduYXR1cmU=';
 
 // Base64 string for message
-envelope.setMessage('dGVzdG1lc3NhZ2U=');
+envelope.message = 'dGVzdG1lc3NhZ2U=';
 
-console.log('Sensor ID:', envelope.getSensorIdAddress());
-console.log('Timestamp:', envelope.getTimestampIso());
-console.log('Timestamp (ms):', envelope.getTimestamp());
-console.log('Nonce:', envelope.getNonceBase64());
-console.log('Signature:', envelope.getSignatureBase64());
+console.log('Sensor ID:', envelope.sensorId);
+console.log('Timestamp:', envelope.timestamp);
+console.log('Timestamp (ms):', envelope.timestampMs);
+console.log('Nonce:', envelope.nonce);
+console.log('Signature:', envelope.signature);
 
-// Example 4: Properties for convenience
-console.log('\n=== Example 4: Properties for convenience ===');
-const envelope2 = new SignedEnvelope();
-envelope2.sensorId = '4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ';
-envelope2.timestamp = '2024-08-06T12:34:56.789Z';
-envelope2.nonce = 'VVDkAOKbQdSnFkRmVUQAAA==';
-envelope2.signature = 'c29tZWJhc2U2NGVuY29kZWRzaWduYXR1cmU=';
-
-console.log('Using properties:', {
-  sensorId: envelope2.sensorId,
-  timestamp: envelope2.timestamp,
-  timestampMs: envelope2.timestampMs,
-  nonce: envelope2.nonce,
-  signature: envelope2.signature
-});
-
-// Example 5: EncryptedData with flexible API
-console.log('\n=== Example 5: EncryptedData ===');
+// Example 4: EncryptedData with flexible API
+console.log('\n=== Example 4: EncryptedData ===');
 const encrypted = new EncryptedData();
-encrypted.setVersion(1);
-encrypted.setAlgorithm('xchacha20');
+encrypted.version = 1;
+encrypted.algorithm = 'xchacha20';
 
 // SS58 string for from
-encrypted.setFrom('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ');
+encrypted.from = '4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ';
 
 // Base64 strings for nonce and ciphertext
-encrypted.setNonce('c29tZXJhbmRvbW5vbmNl');
-encrypted.setCiphertext('ZW5jcnlwdGVkZGF0YQ==');
+encrypted.nonce = 'c29tZXJhbmRvbW5vbmNl';
+encrypted.ciphertext = 'ZW5jcnlwdGVkZGF0YQ==';
 
 console.log('Encrypted data:', {
-  from: encrypted.getFromAddress(),
-  nonce: encrypted.getNonceBase64(),
-  ciphertext: encrypted.getCiphertextBase64()
+  version: encrypted.version,
+  algorithm: encrypted.algorithm,
+  from: encrypted.from,
+  nonce: encrypted.nonce,
+  ciphertext: encrypted.ciphertext
 });
 
-// Example 6: Full workflow
-console.log('\n=== Example 6: Full workflow ===');
+// Example 5: Full workflow using modern create() API
+console.log('\n=== Example 5: Full workflow with modern API ===');
 const fullMessage = new Message();
 const fullMeta = new Meta();
-fullMeta.setOwner('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ');
-fullMessage.setMetadata(fullMeta);
+fullMeta.owner = '4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ';
+fullMessage.metadata = fullMeta;
 
-const payload = new UrbanPayload();
-payload.addPublic(new Urban().setTemperatureC(22.5));
-payload.addPublic(new Urban().setPm25UgM3(12.3));
+// Use create() for protobuf types
+const payload = create(UrbanPayloadSchema, {
+  public: [
+    create(UrbanSchema, { sensor: { case: 'temperatureC', value: 22.5 } }),
+    create(UrbanSchema, { sensor: { case: 'pm25UgM3', value: 12.3 } })
+  ]
+});
 fullMessage.setUrban(payload);
 
 const fullEnvelope = new SignedEnvelope();
-fullEnvelope.setSensorId('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ');
-fullEnvelope.setTimestamp('2024-08-06T12:34:56.789Z');
-fullEnvelope.setNonce('VVDkAOKbQdSnFkRmVUQAAA==');
-fullEnvelope.setSignature('c29tZWJhc2U2NGVuY29kZWRzaWduYXR1cmU=');
+fullEnvelope.sensorId = '4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ';
+fullEnvelope.timestamp = '2024-08-06T12:34:56.789Z';
+fullEnvelope.nonce = 'VVDkAOKbQdSnFkRmVUQAAA==';
+fullEnvelope.signature = 'c29tZWJhc2U2NGVuY29kZWRzaWduYXR1cmU=';
 fullEnvelope.setEncodedMessage(fullMessage);
 
 // Serialize
@@ -124,14 +114,15 @@ console.log('Loaded envelope:', {
 
 const innerMsg = loaded.getDecodedMessage();
 console.log('Inner message owner:', innerMsg.metadata?.owner);
+console.log('Number of sensors:', innerMsg.getUrban()?.public.length);
 
-// Example 7: toJSON
-console.log('\n=== Example 7: JSON serialization ===');
+// Example 6: toJSON
+console.log('\n=== Example 6: JSON serialization ===');
 const json = fullEnvelope.toJSON();
 console.log('JSON:', JSON.stringify(json, null, 2));
 
-// Example 8: fromJSON
-console.log('\n=== Example 8: From JSON ===');
+// Example 7: fromJSON
+console.log('\n=== Example 7: From JSON ===');
 const fromJson = SignedEnvelope.fromJSON({
   sensor_id: '4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ',
   timestamp: '2024-08-06T12:34:56.789Z',
@@ -142,3 +133,10 @@ const fromJson = SignedEnvelope.fromJSON({
 console.log('From JSON:', fromJson.sensorId, fromJson.timestamp);
 
 console.log('\n=== All examples completed successfully! ===');
+console.log('\nKey features demonstrated:');
+console.log('✓ Property-based API (envelope.sensorId = ...)');
+console.log('✓ Flexible input types (SS58 strings, base64, ISO dates, bytes)');
+console.log('✓ Modern create() API for protobuf messages');
+console.log('✓ Backward-compatible with byte arrays');
+console.log('✓ JSON serialization/deserialization');
+console.log('✓ Wrapper classes maintain protobuf compatibility');

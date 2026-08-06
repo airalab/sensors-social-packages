@@ -1,128 +1,144 @@
-import {
-  pb,
-  Urban,
-  UrbanPayload,
-  Insight,
-  InsightPayload
+import { 
+  create, 
+  toBinary,
+  fromBinary,
+  createMeta,
+  getOwnerAddress,
+  UrbanSchema,
+  UrbanPayloadSchema,
+  InsightSchema,
+  InsightPayloadSchema,
+  LocationSchema,
+  MessageSchema
 } from '../src/index';
+import type { Message, Urban, UrbanPayload, Insight, InsightPayload } from '../src/index';
 
 describe('Basic Message Creation', () => {
   test('Create simple urban message with public data', () => {
-    const msg = new pb.Message();
-    
-    // Set metadata
-    const meta = new pb.Meta();
-    const ownerBytes = Buffer.from('test_owner_address_32_bytes_long!');
-    meta.setOwner(ownerBytes);
-    msg.setMetadata(meta);
-    
-    // Create urban measurements
-    const temp = new Urban();
-    temp.setTemperatureC(21.4);
-    
-    const pm25 = new Urban();
-    pm25.setPm25UgM3(12.5);
-    
-    const location = new Urban();
-    const loc = new pb.Location();
-    loc.setLat(51.5074);
-    loc.setLon(-0.1278);
-    loc.setHeightM(11);
-    location.setLocation(loc);
-    
-    // Add all measurements as public
-    const urbanPayload = new UrbanPayload();
-    urbanPayload.addPublic(temp);
-    urbanPayload.addPublic(pm25);
-    urbanPayload.addPublic(location);
-    msg.setUrban(urbanPayload);
+    const msg = create(MessageSchema, {
+      metadata: createMeta('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ'),
+      payload: {
+        case: 'urban',
+        value: create(UrbanPayloadSchema, {
+          public: [
+            create(UrbanSchema, { sensor: { case: 'temperatureC', value: 21.4 } }),
+            create(UrbanSchema, { sensor: { case: 'pm25UgM3', value: 12.5 } }),
+            create(UrbanSchema, {
+              sensor: {
+                case: 'location',
+                value: create(LocationSchema, {
+                  lat: 51.5074,
+                  lon: -0.1278,
+                  heightM: 11
+                })
+              }
+            })
+          ]
+        })
+      }
+    });
     
     // Serialize
-    const bytes = msg.serializeBinary();
+    const bytes = toBinary(MessageSchema, msg);
     expect(bytes).toBeInstanceOf(Uint8Array);
     expect(bytes.length).toBeGreaterThan(0);
     
     // Deserialize
-    const decoded = pb.Message.deserializeBinary(bytes);
-    expect(decoded.getMetadata()?.getOwner_asU8()).toEqual(ownerBytes);
+    const decoded = fromBinary(MessageSchema, bytes);
+    expect(decoded.metadata).toBeDefined();
+    expect(getOwnerAddress(decoded.metadata!)).toBe('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ');
     
-    const decodedUrban = decoded.getUrban();
-    expect(decodedUrban).toBeDefined();
+    expect(decoded.payload.case).toBe('urban');
+    if (decoded.payload.case === 'urban') {
+      const publicList = decoded.payload.value.public;
+      expect(publicList.length).toBe(3);
+      
+      // Check temperature
+      expect(publicList[0].sensor.case).toBe('temperatureC');
+      expect(publicList[0].sensor.case === 'temperatureC' && publicList[0].sensor.value).toBe(21.4);
+      
+      // Check PM2.5
+      expect(publicList[1].sensor.case).toBe('pm25UgM3');
+      expect(publicList[1].sensor.case === 'pm25UgM3' && publicList[1].sensor.value).toBe(12.5);
+      
+      // Check location
+      expect(publicList[2].sensor.case).toBe('location');
+      if (publicList[2].sensor.case === 'location') {
+        const loc = publicList[2].sensor.value;
+        expect(loc.lat).toBe(51.5074);
+        expect(loc.lon).toBe(-0.1278);
+        expect(loc.heightM).toBe(11);
+      }
+    }
+  });
+  
+  test('Create message with flexible API (SS58 strings)', () => {
+    const msg = create(MessageSchema, {
+      metadata: createMeta('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ')
+    });
     
-    const publicList = decodedUrban?.getPublicList() || [];
-    expect(publicList.length).toBe(3);
+    // Verify owner is properly stored and retrieved
+    expect(getOwnerAddress(msg.metadata!)).toBe('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ');
     
-    // Check temperature
-    expect(publicList[0].getTemperatureC()).toBe(21.4);
+    // Serialize and deserialize
+    const bytes = toBinary(MessageSchema, msg);
+    const decoded = fromBinary(MessageSchema, bytes);
     
-    // Check PM2.5
-    expect(publicList[1].getPm25UgM3()).toBe(12.5);
-    
-    // Check location
-    const decodedLoc = publicList[2].getLocation();
-    expect(decodedLoc?.getLat()).toBe(51.5074);
-    expect(decodedLoc?.getLon()).toBe(-0.1278);
-    expect(decodedLoc?.getHeightM()).toBe(11);
+    // Should retrieve the same SS58 address
+    expect(getOwnerAddress(decoded.metadata!)).toBe('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ');
   });
   
   test('Create simple insight message with public data', () => {
-    const msg = new pb.Message();
-    
-    // Set metadata
-    const meta = new pb.Meta();
-    const ownerBytes = Buffer.from('test_owner_address_32_bytes_long!');
-    meta.setOwner(ownerBytes);
-    msg.setMetadata(meta);
-    
-    // Create insight measurements
-    const temp = new Insight();
-    temp.setTemperatureC(22.1);
-    
-    const humidity = new Insight();
-    humidity.setHumidityPct(47.0);
-    
-    const co2 = new Insight();
-    co2.setCo2Ppm(850);
-    
-    // Add all measurements as public
-    const insightPayload = new InsightPayload();
-    insightPayload.addPublic(temp);
-    insightPayload.addPublic(humidity);
-    insightPayload.addPublic(co2);
-    msg.setInsight(insightPayload);
+    const msg = create(MessageSchema, {
+      metadata: createMeta('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ'),
+      payload: {
+        case: 'insight',
+        value: create(InsightPayloadSchema, {
+          public: [
+            create(InsightSchema, { sensor: { case: 'temperatureC', value: 22.1 } }),
+            create(InsightSchema, { sensor: { case: 'humidityPct', value: 47.0 } }),
+            create(InsightSchema, { sensor: { case: 'co2Ppm', value: 850 } })
+          ]
+        })
+      }
+    });
     
     // Serialize
-    const bytes = msg.serializeBinary();
+    const bytes = toBinary(MessageSchema, msg);
     expect(bytes).toBeInstanceOf(Uint8Array);
     expect(bytes.length).toBeGreaterThan(0);
     
     // Deserialize
-    const decoded = pb.Message.deserializeBinary(bytes);
-    const decodedInsight = decoded.getInsight();
-    expect(decodedInsight).toBeDefined();
-    
-    const publicList = decodedInsight?.getPublicList() || [];
-    expect(publicList.length).toBe(3);
-    
-    // Check measurements
-    expect(publicList[0].getTemperatureC()).toBe(22.1);
-    expect(publicList[1].getHumidityPct()).toBe(47.0);
-    expect(publicList[2].getCo2Ppm()).toBe(850);
+    const decoded = fromBinary(MessageSchema, bytes);
+    expect(decoded.payload.case).toBe('insight');
+    if (decoded.payload.case === 'insight') {
+      const publicList = decoded.payload.value.public;
+      expect(publicList.length).toBe(3);
+      
+      // Check measurements
+      expect(publicList[0].sensor.case).toBe('temperatureC');
+      expect(publicList[0].sensor.case === 'temperatureC' && publicList[0].sensor.value).toBe(22.1);
+      expect(publicList[1].sensor.case).toBe('humidityPct');
+      expect(publicList[1].sensor.case === 'humidityPct' && publicList[1].sensor.value).toBe(47.0);
+      expect(publicList[2].sensor.case).toBe('co2Ppm');
+      expect(publicList[2].sensor.case === 'co2Ppm' && publicList[2].sensor.value).toBe(850);
+    }
   });
   
   test('Each Urban message contains one sensor reading (oneof)', () => {
-    const temp = new Urban();
-    temp.setTemperatureC(21.4);
+    const temp = create(UrbanSchema, {
+      sensor: { case: 'temperatureC', value: 21.4 }
+    });
     
     // oneof means only one field is set
-    expect(temp.getTemperatureC()).toBe(21.4);
-    expect(temp.getPm25UgM3()).toBe(0); // default value for unset field
-    expect(temp.getHumidityPct()).toBe(0);
+    expect(temp.sensor.case).toBe('temperatureC');
+    expect(temp.sensor.case === 'temperatureC' && temp.sensor.value).toBe(21.4);
     
-    const pm25 = new Urban();
-    pm25.setPm25UgM3(12.5);
+    const pm25 = create(UrbanSchema, {
+      sensor: { case: 'pm25UgM3', value: 12.5 }
+    });
     
-    expect(pm25.getPm25UgM3()).toBe(12.5);
-    expect(pm25.getTemperatureC()).toBe(0); // default value for unset field
+    expect(pm25.sensor.case).toBe('pm25UgM3');
+    expect(pm25.sensor.case === 'pm25UgM3' && pm25.sensor.value).toBe(12.5);
   });
 });

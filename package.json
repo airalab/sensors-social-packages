@@ -1,6 +1,6 @@
 {
   "name": "@sensors-social/codec",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "Shared message schemas and encodings for sensors.social telemetry (TypeScript/Protocol Buffers)",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -9,8 +9,8 @@
     "proto"
   ],
   "scripts": {
-    "clean": "rm -rf dist gen",
-    "proto:generate": "mkdir -p gen && grpc_tools_node_protoc --plugin=protoc-gen-ts=./node_modules/.bin/protoc-gen-ts --js_out=import_style=commonjs,binary:gen --ts_out=grpc_js:gen --proto_path=proto/v1 proto/v1/*.proto",
+    "clean": "rm -rf dist src/gen",
+    "proto:generate": "npx buf generate",
     "compile": "tsc",
     "build": "npm run clean && npm run proto:generate && npm run compile",
     "prepare": "npm run build",
@@ -29,11 +29,11 @@
   "author": "",
   "license": "Apache-2.0",
   "devDependencies": {
-    "@types/google-protobuf": "^3.15.12",
+    "@bufbuild/buf": "^1.72.0",
+    "@bufbuild/protobuf": "^2.13.0",
+    "@bufbuild/protoc-gen-es": "^2.13.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.1.2",
-    "grpc_tools_node_protoc_ts": "^5.3.3",
-    "grpc-tools": "^1.12.4",
     "jest": "^30.4.2",
     "ts-jest": "^29.4.12",
     "ts-node": "^10.9.2",
@@ -41,7 +41,6 @@
   },
   "dependencies": {
     "@polkadot/util": "^14.0.3",
-    "@polkadot/util-crypto": "^14.0.3",
-    "google-protobuf": "^4.0.2"
+    "@polkadot/util-crypto": "^14.0.3"
   }
 }

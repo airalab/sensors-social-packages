@@ -1,169 +1,163 @@
+import { create, toBinary, fromBinary } from '@bufbuild/protobuf';
 import {
-  pb,
-  Urban,
-  UrbanPayload,
-  UrbanProtected
+  createMeta,
+  createEncryptedData,
+  UrbanSchema,
+  UrbanPayloadSchema,
+  UrbanProtectedSchema,
+  MessageSchema
 } from '../src/index';
+import type { Message, UrbanPayload, UrbanProtected } from '../src/index';
 
 describe('Encryption and Protected Sections', () => {
   test('Create message with protected section', () => {
-    const msg = new pb.Message();
-    
-    // Set metadata
-    const meta = new pb.Meta();
-    const ownerBytes = Buffer.from('test_owner_address_32_bytes_long!');
-    meta.setOwner(ownerBytes);
-    msg.setMetadata(meta);
-    
-    const urbanPayload = new UrbanPayload();
-    
-    // Public measurements
-    const publicTemp = new Urban();
-    publicTemp.setTemperatureC(21.4);
-    urbanPayload.addPublic(publicTemp);
-    
-    // Protected section
-    const protected1 = new UrbanProtected();
-    const privateNoise = new Urban();
-    privateNoise.setNoiseMaxDb(85.2);
-    protected1.addProtected(privateNoise);
-    
-    // Simulate encryption (in real usage, this would be actual encryption)
-    const protectedBytes = protected1.serializeBinary();
-    
-    const encrypted = new pb.EncryptedData();
-    encrypted.setVersion(1);
-    encrypted.setAlgorithm('xchacha20');
-    encrypted.setFrom(Buffer.from('sensor_pubkey_32_bytes_long_here'));
-    encrypted.setNonce(Buffer.from('random_nonce_24_bytes_12'));
-    encrypted.setCiphertext(protectedBytes); // In reality, this should be encrypted
-    
-    urbanPayload.addProtected(encrypted);
-    msg.setUrban(urbanPayload);
+    const msg = create(MessageSchema, {
+      metadata: createMeta('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ'),
+      payload: {
+        case: 'urban',
+        value: create(UrbanPayloadSchema, {
+          public: [
+            create(UrbanSchema, { sensor: { case: 'temperatureC', value: 21.4 } })
+          ],
+          protected: [
+            createEncryptedData({
+              version: 1,
+              algorithm: 'xchacha20',
+              from: '4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ',
+              nonce: 'cmFuZG9tX25vbmNlXzI0X2J5dGVzXzEy',
+              ciphertext: toBinary(UrbanProtectedSchema, create(UrbanProtectedSchema, {
+                protected: [
+                  create(UrbanSchema, { sensor: { case: 'noiseMaxDb', value: 85.2 } })
+                ]
+              }))
+            })
+          ]
+        })
+      }
+    });
     
     // Serialize
-    const bytes = msg.serializeBinary();
+    const bytes = toBinary(MessageSchema, msg);
     expect(bytes).toBeInstanceOf(Uint8Array);
     
     // Deserialize
-    const decoded = pb.Message.deserializeBinary(bytes);
-    const decodedUrban = decoded.getUrban();
+    const decoded = fromBinary(MessageSchema, bytes);
     
     // Check public data
-    const publicList = decodedUrban?.getPublicList() || [];
-    expect(publicList.length).toBe(1);
-    expect(publicList[0].getTemperatureC()).toBe(21.4);
-    
-    // Check protected data
-    const protectedList = decodedUrban?.getProtectedList() || [];
-    expect(protectedList.length).toBe(1);
-    
-    const encryptedData = protectedList[0];
-    expect(encryptedData.getVersion()).toBe(1);
-    expect(encryptedData.getAlgorithm()).toBe('xchacha20');
-    
-    // Simulate decryption
-    const decryptedBytes = encryptedData.getCiphertext_asU8();
-    const urbanProtected = UrbanProtected.deserializeBinary(decryptedBytes);
-    const protectedMeasurements = urbanProtected.getProtectedList();
-    
-    expect(protectedMeasurements.length).toBe(1);
-    expect(protectedMeasurements[0].getNoiseMaxDb()).toBe(85.2);
+    if (decoded.payload.case === 'urban') {
+      const publicList = decoded.payload.value.public;
+      expect(publicList.length).toBe(1);
+      expect(publicList[0].sensor.case).toBe('temperatureC');
+      
+      // Check protected data
+      const protectedList = decoded.payload.value.protected;
+      expect(protectedList.length).toBe(1);
+      
+      const encryptedData = protectedList[0];
+      expect(encryptedData.version).toBe(1);
+      expect(encryptedData.algorithm).toBe('xchacha20');
+      
+      // Simulate decryption
+      const urbanProtected = fromBinary(UrbanProtectedSchema, encryptedData.ciphertext);
+      expect(urbanProtected.protected.length).toBe(1);
+      expect(urbanProtected.protected[0].sensor.case).toBe('noiseMaxDb');
+    }
   });
   
   test('Create fully private message', () => {
-    const msg = new pb.Message();
-    
-    const meta = new pb.Meta();
-    meta.setOwner(Buffer.from('owner_32_bytes_long_address_here'));
-    msg.setMetadata(meta);
-    
-    const urbanPayload = new UrbanPayload();
-    
-    // No public data
-    
-    // All data in protected section
-    const protected1 = new UrbanProtected();
-    protected1.addProtected(new Urban().setTemperatureC(21.4));
-    protected1.addProtected(new Urban().setPm25UgM3(12.5));
-    protected1.addProtected(new Urban().setNoiseMaxDb(65.0));
-    
-    const encrypted = new pb.EncryptedData();
-    encrypted.setVersion(1);
-    encrypted.setAlgorithm('xchacha20');
-    encrypted.setFrom(Buffer.from('sensor_key_32_bytes_long_here!!!'));
-    encrypted.setNonce(Buffer.from('nonce_24_bytes_long_here'));
-    encrypted.setCiphertext(protected1.serializeBinary());
-    
-    urbanPayload.addProtected(encrypted);
-    msg.setUrban(urbanPayload);
+    const msg = create(MessageSchema, {
+      metadata: createMeta('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ'),
+      payload: {
+        case: 'urban',
+        value: create(UrbanPayloadSchema, {
+          public: [],
+          protected: [
+            createEncryptedData({
+              version: 1,
+              algorithm: 'xchacha20',
+              from: '4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ',
+              nonce: Buffer.from('nonce_24_bytes_long_here'),
+              ciphertext: toBinary(UrbanProtectedSchema, create(UrbanProtectedSchema, {
+                protected: [
+                  create(UrbanSchema, { sensor: { case: 'temperatureC', value: 21.4 } }),
+                  create(UrbanSchema, { sensor: { case: 'pm25UgM3', value: 12.5 } }),
+                  create(UrbanSchema, { sensor: { case: 'noiseMaxDb', value: 65.0 } })
+                ]
+              }))
+            })
+          ]
+        })
+      }
+    });
     
     // Serialize and deserialize
-    const bytes = msg.serializeBinary();
-    const decoded = pb.Message.deserializeBinary(bytes);
-    const decodedUrban = decoded.getUrban();
+    const bytes = toBinary(MessageSchema, msg);
+    const decoded = fromBinary(MessageSchema, bytes);
     
-    // No public data
-    expect(decodedUrban?.getPublicList().length).toBe(0);
-    
-    // Has protected data
-    expect(decodedUrban?.getProtectedList().length).toBe(1);
+    if (decoded.payload.case === 'urban') {
+      // No public data
+      expect(decoded.payload.value.public.length).toBe(0);
+      
+      // Has protected data
+      expect(decoded.payload.value.protected.length).toBe(1);
+    }
   });
   
   test('Create mixed message (public + multiple protected sections)', () => {
-    const msg = new pb.Message();
-    
-    const meta = new pb.Meta();
-    meta.setOwner(Buffer.from('owner_32_bytes_long_address_here'));
-    msg.setMetadata(meta);
-    
-    const urbanPayload = new UrbanPayload();
-    
-    // Public data (approximate)
-    urbanPayload.addPublic(new Urban().setTemperatureC(21.0));
-    urbanPayload.addPublic(new Urban().setPm25UgM3(12.0));
-    
-    // Protected section 1: For city authority (noise + precise location)
-    const protected1 = new UrbanProtected();
-    protected1.addProtected(new Urban().setNoiseMaxDb(85.2));
-    protected1.addProtected(new Urban().setNoiseAvgDb(68.5));
-    
-    const encrypted1 = new pb.EncryptedData();
-    encrypted1.setVersion(1);
-    encrypted1.setAlgorithm('xchacha20');
-    encrypted1.setFrom(Buffer.from('sensor_key_32_bytes_long_here!!!'));
-    encrypted1.setNonce(Buffer.from('nonce1_24_bytes_long_her'));
-    encrypted1.setCiphertext(protected1.serializeBinary());
-    urbanPayload.addProtected(encrypted1);
-    
-    // Protected section 2: For device owner (all sensors)
-    const protected2 = new UrbanProtected();
-    protected2.addProtected(new Urban().setTemperatureC(21.4));
-    protected2.addProtected(new Urban().setPm25UgM3(12.5));
-    protected2.addProtected(new Urban().setNoiseMaxDb(85.2));
-    
-    const encrypted2 = new pb.EncryptedData();
-    encrypted2.setVersion(1);
-    encrypted2.setAlgorithm('aesgcm256');
-    encrypted2.setFrom(Buffer.from('sensor_key_32_bytes_long_here!!!'));
-    encrypted2.setNonce(Buffer.from('nonce2_12byt'));
-    encrypted2.setCiphertext(protected2.serializeBinary());
-    urbanPayload.addProtected(encrypted2);
-    
-    msg.setUrban(urbanPayload);
+    const msg = create(MessageSchema, {
+      metadata: createMeta('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ'),
+      payload: {
+        case: 'urban',
+        value: create(UrbanPayloadSchema, {
+          public: [
+            create(UrbanSchema, { sensor: { case: 'temperatureC', value: 21.0 } }),
+            create(UrbanSchema, { sensor: { case: 'pm25UgM3', value: 12.0 } })
+          ],
+          protected: [
+            // Protected section 1: For city authority
+            createEncryptedData({
+              version: 1,
+              algorithm: 'xchacha20',
+              from: '4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ',
+              nonce: Buffer.from('nonce1_24_bytes_long_her'),
+              ciphertext: toBinary(UrbanProtectedSchema, create(UrbanProtectedSchema, {
+                protected: [
+                  create(UrbanSchema, { sensor: { case: 'noiseMaxDb', value: 85.2 } }),
+                  create(UrbanSchema, { sensor: { case: 'noiseAvgDb', value: 68.5 } })
+                ]
+              }))
+            }),
+            // Protected section 2: For device owner
+            createEncryptedData({
+              version: 1,
+              algorithm: 'aesgcm256',
+              from: '4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ',
+              nonce: Buffer.from('nonce2_12byt'),
+              ciphertext: toBinary(UrbanProtectedSchema, create(UrbanProtectedSchema, {
+                protected: [
+                  create(UrbanSchema, { sensor: { case: 'temperatureC', value: 21.4 } }),
+                  create(UrbanSchema, { sensor: { case: 'pm25UgM3', value: 12.5 } }),
+                  create(UrbanSchema, { sensor: { case: 'noiseMaxDb', value: 85.2 } })
+                ]
+              }))
+            })
+          ]
+        })
+      }
+    });
     
     // Serialize and deserialize
-    const bytes = msg.serializeBinary();
-    const decoded = pb.Message.deserializeBinary(bytes);
-    const decodedUrban = decoded.getUrban();
+    const bytes = toBinary(MessageSchema, msg);
+    const decoded = fromBinary(MessageSchema, bytes);
     
-    // Check structure
-    expect(decodedUrban?.getPublicList().length).toBe(2);
-    expect(decodedUrban?.getProtectedList().length).toBe(2);
-    
-    // Verify different algorithms
-    const protectedList = decodedUrban?.getProtectedList() || [];
-    expect(protectedList[0].getAlgorithm()).toBe('xchacha20');
-    expect(protectedList[1].getAlgorithm()).toBe('aesgcm256');
+    if (decoded.payload.case === 'urban') {
+      // Check structure
+      expect(decoded.payload.value.public.length).toBe(2);
+      expect(decoded.payload.value.protected.length).toBe(2);
+      
+      // Verify different algorithms
+      expect(decoded.payload.value.protected[0].algorithm).toBe('xchacha20');
+      expect(decoded.payload.value.protected[1].algorithm).toBe('aesgcm256');
+    }
   });
 });

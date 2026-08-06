@@ -1,127 +1,128 @@
 import * as fs from 'fs';
 import * as path from 'path';
+import { create, toBinary } from '@bufbuild/protobuf';
 import {
-  Message,
-  Meta,
-  UrbanPayload,
-  Urban,
-  InsightPayload,
-  Insight,
-  UrbanProtected,
-  InsightProtected,
-  EncryptedData,
-  Location,
-  SignedEnvelope
+  createMeta,
+  createEncryptedData,
+  createSignedEnvelope,
+  MessageSchema,
+  SignedEnvelopeSchema,
+  UrbanSchema,
+  UrbanPayloadSchema,
+  UrbanProtectedSchema,
+  InsightSchema,
+  InsightPayloadSchema,
+  LocationSchema
 } from '../../src/index';
-
-// Helper to convert base64 to bytes
-function base64ToBytes(base64: string): Uint8Array {
-  return Buffer.from(base64, 'base64');
-}
-
-// Helper to convert SS58 address string to UTF-8 bytes
-// The proto stores SS58 addresses as UTF-8 encoded strings, not decoded public keys
-function ss58ToBytes(address: string): Uint8Array {
-  return Buffer.from(address, 'utf-8');
-}
+import type { Message, Urban, UrbanPayload, UrbanProtected, Insight, InsightPayload } from '../../src/index';
 
 // Generate urban.bin - simple public message
 function generateUrbanBin() {
-  const msg = new Message();
+  const msg = create(MessageSchema, {
+    metadata: createMeta('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ'),
+    payload: {
+      case: 'urban',
+      value: create(UrbanPayloadSchema, {
+        public: [
+          create(UrbanSchema, { sensor: { case: 'pm10UgM3', value: 12.5 } }),
+          create(UrbanSchema, { sensor: { case: 'pm25UgM3', value: 8.1 } }),
+          create(UrbanSchema, { sensor: { case: 'noiseMaxDb', value: 61.2 } }),
+          create(UrbanSchema, { sensor: { case: 'noiseAvgDb', value: 48.0 } }),
+          create(UrbanSchema, { sensor: { case: 'temperatureC', value: 21.4 } }),
+          create(UrbanSchema, { sensor: { case: 'humidityPct', value: 53.2 } }),
+          create(UrbanSchema, { sensor: { case: 'pressurePa', value: 100870 } }),
+          create(UrbanSchema, { sensor: { case: 'radiationUrH', value: 15.2 } }),
+          create(UrbanSchema, { sensor: { case: 'co', value: 0.8 } }),
+          create(UrbanSchema, { sensor: { case: 'o3', value: 45.3 } }),
+          create(UrbanSchema, { sensor: { case: 'no2', value: 32.1 } }),
+          create(UrbanSchema, { sensor: { case: 'fastAqi', value: 42.0 } }),
+          create(UrbanSchema, { sensor: { case: 'epaAqi', value: 38.0 } }),
+          create(UrbanSchema, {
+            sensor: {
+              case: 'location',
+              value: create(LocationSchema, {
+                lat: 51.5074,
+                lon: -0.1278,
+                heightM: 11
+              })
+            }
+          })
+        ]
+      })
+    }
+  });
   
-  const meta = new Meta();
-  meta.setOwner(ss58ToBytes('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ'));
-  msg.setMetadata(meta);
-  
-  const urbanPayload = new UrbanPayload();
-  urbanPayload.addPublic(new Urban().setPm10UgM3(12.5));
-  urbanPayload.addPublic(new Urban().setPm25UgM3(8.1));
-  urbanPayload.addPublic(new Urban().setNoiseMaxDb(61.2));
-  urbanPayload.addPublic(new Urban().setNoiseAvgDb(48.0));
-  urbanPayload.addPublic(new Urban().setTemperatureC(21.4));
-  urbanPayload.addPublic(new Urban().setHumidityPct(53.2));
-  urbanPayload.addPublic(new Urban().setPressurePa(100870));
-  urbanPayload.addPublic(new Urban().setRadiationUrH(15.2));
-  urbanPayload.addPublic(new Urban().setCo(0.8));
-  urbanPayload.addPublic(new Urban().setO3(45.3));
-  urbanPayload.addPublic(new Urban().setNo2(32.1));
-  urbanPayload.addPublic(new Urban().setFastAqi(42.0));
-  urbanPayload.addPublic(new Urban().setEpaAqi(38.0));
-  
-  const location = new Urban();
-  const loc = new Location();
-  loc.setLat(51.5074);
-  loc.setLon(-0.1278);
-  loc.setHeightM(11);
-  location.setLocation(loc);
-  urbanPayload.addPublic(location);
-  
-  msg.setUrban(urbanPayload);
-  
-  const bytes = msg.serializeBinary();
+  const bytes = toBinary(MessageSchema, msg);
   fs.writeFileSync(path.join(__dirname, 'urban.bin'), bytes);
   console.log(`Generated urban.bin (${bytes.length} bytes)`);
 }
 
 // Generate insight.bin - simple public message
 function generateInsightBin() {
-  const msg = new Message();
+  const msg = create(MessageSchema, {
+    metadata: createMeta('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ'),
+    payload: {
+      case: 'insight',
+      value: create(InsightPayloadSchema, {
+        public: [
+          create(InsightSchema, { sensor: { case: 'temperatureC', value: 22.1 } }),
+          create(InsightSchema, { sensor: { case: 'humidityPct', value: 47.0 } }),
+          create(InsightSchema, { sensor: { case: 'pressurePa', value: 101325 } }),
+          create(InsightSchema, { sensor: { case: 'co2Ppm', value: 850 } }),
+          create(InsightSchema, {
+            sensor: {
+              case: 'location',
+              value: create(LocationSchema, {
+                lat: 55.75,
+                lon: 37.62,
+                heightM: 156
+              })
+            }
+          })
+        ]
+      })
+    }
+  });
   
-  const meta = new Meta();
-  meta.setOwner(ss58ToBytes('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ'));
-  msg.setMetadata(meta);
-  
-  const insightPayload = new InsightPayload();
-  insightPayload.addPublic(new Insight().setTemperatureC(22.1));
-  insightPayload.addPublic(new Insight().setHumidityPct(47.0));
-  insightPayload.addPublic(new Insight().setPressurePa(101325));
-  insightPayload.addPublic(new Insight().setCo2Ppm(850));
-  
-  const location = new Insight();
-  const loc = new Location();
-  loc.setLat(55.75);
-  loc.setLon(37.62);
-  loc.setHeightM(156);
-  location.setLocation(loc);
-  insightPayload.addPublic(location);
-  
-  msg.setInsight(insightPayload);
-  
-  const bytes = msg.serializeBinary();
+  const bytes = toBinary(MessageSchema, msg);
   fs.writeFileSync(path.join(__dirname, 'insight.bin'), bytes);
   console.log(`Generated insight.bin (${bytes.length} bytes)`);
 }
 
 // Generate urban-encrypted.bin - message with protected section
 function generateUrbanEncryptedBin() {
-  const msg = new Message();
+  const protected1 = create(UrbanProtectedSchema, {
+    protected: [
+      create(UrbanSchema, { sensor: { case: 'noiseMaxDb', value: 85.2 } }),
+      create(UrbanSchema, { sensor: { case: 'noiseAvgDb', value: 68.5 } })
+    ]
+  });
   
-  const meta = new Meta();
-  meta.setOwner(ss58ToBytes('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ'));
-  msg.setMetadata(meta);
+  const protectedBytes = toBinary(UrbanProtectedSchema, protected1);
   
-  const urbanPayload = new UrbanPayload();
+  const encrypted = createEncryptedData({
+    version: 1,
+    algorithm: 'xchacha20',
+    from: '4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ',
+    nonce: Buffer.from('somerandomnonce1234567890', 'utf-8').toString('base64'),
+    ciphertext: Buffer.from(protectedBytes).toString('base64')
+  });
   
-  // Public data
-  urbanPayload.addPublic(new Urban().setTemperatureC(21.4));
-  urbanPayload.addPublic(new Urban().setPm25UgM3(8.1));
+  const msg = create(MessageSchema, {
+    metadata: createMeta('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ'),
+    payload: {
+      case: 'urban',
+      value: create(UrbanPayloadSchema, {
+        public: [
+          create(UrbanSchema, { sensor: { case: 'temperatureC', value: 21.4 } }),
+          create(UrbanSchema, { sensor: { case: 'pm25UgM3', value: 8.1 } })
+        ],
+        protected: [encrypted]
+      })
+    }
+  });
   
-  // Protected data (simulated encryption)
-  const protected1 = new UrbanProtected();
-  protected1.addProtected(new Urban().setNoiseMaxDb(85.2));
-  protected1.addProtected(new Urban().setNoiseAvgDb(68.5));
-  
-  const encrypted = new EncryptedData();
-  encrypted.setVersion(1);
-  encrypted.setAlgorithm('xchacha20');
-  encrypted.setFrom(ss58ToBytes('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ'));
-  encrypted.setNonce(Buffer.from('somerandomnonce1234567890', 'utf-8'));
-  encrypted.setCiphertext(protected1.serializeBinary()); // In reality, encrypted
-  
-  urbanPayload.addProtected(encrypted);
-  msg.setUrban(urbanPayload);
-  
-  const bytes = msg.serializeBinary();
+  const bytes = toBinary(MessageSchema, msg);
   fs.writeFileSync(path.join(__dirname, 'urban-encrypted.bin'), bytes);
   console.log(`Generated urban-encrypted.bin (${bytes.length} bytes)`);
 }
@@ -131,15 +132,15 @@ function generateEnvelopeUrbanBin() {
   // Read the already generated urban.bin as the message content
   const messageBytes = fs.readFileSync(path.join(__dirname, 'urban.bin'));
   
-  // Wrap in envelope
-  const envelope = new SignedEnvelope();
-  envelope.setSensorId(ss58ToBytes('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ'));
-  envelope.setTimestamp(1722947696789); // 2024-08-06T12:34:56.789Z
-  envelope.setNonce(Buffer.from('VVDkAOKbQdSnFkRmVUQAAA==', 'base64'));
-  envelope.setSignature(Buffer.from('c29tZWJhc2U2NGVuY29kZWRzaWduYXR1cmVieXRlczY0Ynl0ZXNsb25nZm9yZWQyNTUxOXNpZ25hdHVyZQ==', 'base64'));
-  envelope.setMessage(messageBytes);
+  const envelope = createSignedEnvelope({
+    sensorId: '4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ',
+    timestamp: '2024-08-06T12:34:56.789Z',
+    nonce: 'VVDkAOKbQdSnFkRmVUQAAA==',
+    signature: 'c29tZWJhc2U2NGVuY29kZWRzaWduYXR1cmVieXRlczY0Ynl0ZXNsb25nZm9yZWQyNTUxOXNpZ25hdHVyZQ==',
+    message: messageBytes
+  });
   
-  const bytes = envelope.serializeBinary();
+  const bytes = toBinary(SignedEnvelopeSchema, envelope);
   fs.writeFileSync(path.join(__dirname, 'envelope-urban.bin'), bytes);
   console.log(`Generated envelope-urban.bin (${bytes.length} bytes)`);
 }
