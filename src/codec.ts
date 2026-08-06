@@ -4,7 +4,6 @@
  */
 
 import { encodeAddress, decodeAddress } from '@polkadot/util-crypto';
-import { u8aToHex, hexToU8a } from '@polkadot/util';
 
 /**
  * SS58 address format used by Robonomics Network

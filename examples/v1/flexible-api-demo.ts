@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call */
 import { create } from '@bufbuild/protobuf';
 import {
   Message,
@@ -5,7 +6,7 @@ import {
   SignedEnvelope,
   EncryptedData,
   UrbanSchema,
-  UrbanPayloadSchema
+  UrbanPayloadSchema,
 } from '@sensors-social/codec';
 
 // Example 1: Using wrapper with SS58 strings and base64 strings
@@ -23,7 +24,10 @@ console.log('Owner (property):', meta.owner);
 console.log('\n=== Example 2: Compatible with raw bytes ===');
 const meta2 = new Meta();
 // Can also set as bytes (like original protobuf API)
-const ownerBytes = Buffer.from('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ', 'utf-8');
+const ownerBytes = Buffer.from(
+  '4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ',
+  'utf-8'
+);
 meta2.setOwner(ownerBytes);
 console.log('Owner from bytes:', meta2.owner);
 
@@ -74,7 +78,7 @@ console.log('Encrypted data:', {
   algorithm: encrypted.algorithm,
   from: encrypted.from,
   nonce: encrypted.nonce,
-  ciphertext: encrypted.ciphertext
+  ciphertext: encrypted.ciphertext,
 });
 
 // Example 5: Full workflow using modern create() API
@@ -88,8 +92,8 @@ fullMessage.metadata = fullMeta;
 const payload = create(UrbanPayloadSchema, {
   public: [
     create(UrbanSchema, { sensor: { case: 'temperatureC', value: 22.5 } }),
-    create(UrbanSchema, { sensor: { case: 'pm25UgM3', value: 12.3 } })
-  ]
+    create(UrbanSchema, { sensor: { case: 'pm25UgM3', value: 12.3 } }),
+  ],
 });
 fullMessage.setUrban(payload);
 
@@ -109,7 +113,7 @@ const loaded = SignedEnvelope.deserializeBinary(binary);
 console.log('Loaded envelope:', {
   sensorId: loaded.sensorId,
   timestamp: loaded.timestamp,
-  nonce: loaded.nonce
+  nonce: loaded.nonce,
 });
 
 const innerMsg = loaded.getDecodedMessage();
@@ -128,7 +132,7 @@ const fromJson = SignedEnvelope.fromJSON({
   timestamp: '2024-08-06T12:34:56.789Z',
   nonce: 'VVDkAOKbQdSnFkRmVUQAAA==',
   signature: 'c29tZWJhc2U2NGVuY29kZWRzaWduYXR1cmU=',
-  message: 'dGVzdG1lc3NhZ2U='
+  message: 'dGVzdG1lc3NhZ2U=',
 });
 console.log('From JSON:', fromJson.sensorId, fromJson.timestamp);
 

@@ -7,18 +7,28 @@ export * from './codec';
 export * from './helpers';
 
 // Re-export protobuf types
-export type {
-  Meta,
-  Location,
-  EncryptedData
-} from './gen/common_pb';
-export { MetaSchema, LocationSchema, EncryptedDataSchema } from './gen/common_pb';
+export type { Meta, EncryptedData } from './gen/common_pb';
+export type { Location } from './gen/common_pb';
+export { MetaSchema, EncryptedDataSchema } from './gen/common_pb';
+export { LocationSchema } from './gen/common_pb';
 
 export type { Urban, UrbanPayload, UrbanProtected } from './gen/urban_pb';
-export { UrbanSchema, UrbanPayloadSchema, UrbanProtectedSchema } from './gen/urban_pb';
+export {
+  UrbanSchema,
+  UrbanPayloadSchema,
+  UrbanProtectedSchema,
+} from './gen/urban_pb';
 
-export type { Insight, InsightPayload, InsightProtected } from './gen/insight_pb';
-export { InsightSchema, InsightPayloadSchema, InsightProtectedSchema } from './gen/insight_pb';
+export type {
+  Insight,
+  InsightPayload,
+  InsightProtected,
+} from './gen/insight_pb';
+export {
+  InsightSchema,
+  InsightPayloadSchema,
+  InsightProtectedSchema,
+} from './gen/insight_pb';
 
 export type { Message } from './gen/message_pb';
 export { MessageSchema } from './gen/message_pb';

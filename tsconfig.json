@@ -19,11 +19,11 @@
   },
   "include": [
     "src/**/*",
-    "gen/**/*"
+    "tests/**/*",
+    "examples/**/*"
   ],
   "exclude": [
     "node_modules",
-    "dist",
-    "**/*.spec.ts"
+    "dist"
   ]
 }

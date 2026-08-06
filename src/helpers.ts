@@ -4,13 +4,9 @@
  * SS58 addresses, base64, and ISO timestamps.
  */
 
-import { create, toBinary, fromBinary } from '@bufbuild/protobuf';
-import type {
-  Meta,
-  Location,
-  EncryptedData
-} from './gen/common_pb';
-import { MetaSchema, LocationSchema, EncryptedDataSchema } from './gen/common_pb';
+import { create, toBinary } from '@bufbuild/protobuf';
+import type { Meta, EncryptedData } from './gen/common_pb';
+import { MetaSchema, EncryptedDataSchema } from './gen/common_pb';
 import type { Message } from './gen/message_pb';
 import { MessageSchema } from './gen/message_pb';
 import type { SignedEnvelope } from './gen/envelope_pb';
@@ -21,7 +17,7 @@ import {
   timestampToIso,
   isoToTimestamp,
   ss58ToBytes,
-  bytesToSs58
+  bytesToSs58,
 } from './codec';
 
 // ============================================================================
@@ -33,7 +29,7 @@ import {
  */
 export function createMeta(ownerAddress: string): Meta {
   return create(MetaSchema, {
-    owner: ss58ToBytes(ownerAddress)
+    owner: ss58ToBytes(ownerAddress),
   });
 }
 
@@ -59,13 +55,21 @@ export interface EncryptedDataOptions {
 /**
  * Create EncryptedData with flexible input types
  */
-export function createEncryptedData(options: EncryptedDataOptions): EncryptedData {
+export function createEncryptedData(
+  options: EncryptedDataOptions
+): EncryptedData {
   return create(EncryptedDataSchema, {
     version: options.version ?? 1,
     algorithm: options.algorithm ?? 'xchacha20',
     from: ss58ToBytes(options.from),
-    nonce: typeof options.nonce === 'string' ? base64ToBytes(options.nonce) : options.nonce,
-    ciphertext: typeof options.ciphertext === 'string' ? base64ToBytes(options.ciphertext) : options.ciphertext
+    nonce:
+      typeof options.nonce === 'string'
+        ? base64ToBytes(options.nonce)
+        : options.nonce,
+    ciphertext:
+      typeof options.ciphertext === 'string'
+        ? base64ToBytes(options.ciphertext)
+        : options.ciphertext,
   });
 }
 
@@ -78,7 +82,7 @@ export function getEncryptedDataFields(encrypted: EncryptedData) {
     algorithm: encrypted.algorithm,
     from: bytesToSs58(encrypted.from),
     nonce: bytesToBase64(encrypted.nonce),
-    ciphertext: bytesToBase64(encrypted.ciphertext)
+    ciphertext: bytesToBase64(encrypted.ciphertext),
   };
 }
 
@@ -97,9 +101,11 @@ export interface SignedEnvelopeOptions {
 /**
  * Create SignedEnvelope with flexible input types
  */
-export function createSignedEnvelope(options: SignedEnvelopeOptions): SignedEnvelope {
+export function createSignedEnvelope(
+  options: SignedEnvelopeOptions
+): SignedEnvelope {
   let messageBytes: Uint8Array;
-  
+
   if (typeof options.message === 'string') {
     // base64 string
     messageBytes = base64ToBytes(options.message);
@@ -109,13 +115,23 @@ export function createSignedEnvelope(options: SignedEnvelopeOptions): SignedEnve
     // Message object
     messageBytes = toBinary(MessageSchema, options.message);
   }
-  
+
   return create(SignedEnvelopeSchema, {
     sensorId: ss58ToBytes(options.sensorId),
-    timestamp: BigInt(typeof options.timestamp === 'string' ? isoToTimestamp(options.timestamp) : options.timestamp),
-    nonce: typeof options.nonce === 'string' ? base64ToBytes(options.nonce) : options.nonce,
-    signature: typeof options.signature === 'string' ? base64ToBytes(options.signature) : options.signature,
-    message: messageBytes
+    timestamp: BigInt(
+      typeof options.timestamp === 'string'
+        ? isoToTimestamp(options.timestamp)
+        : options.timestamp
+    ),
+    nonce:
+      typeof options.nonce === 'string'
+        ? base64ToBytes(options.nonce)
+        : options.nonce,
+    signature:
+      typeof options.signature === 'string'
+        ? base64ToBytes(options.signature)
+        : options.signature,
+    message: messageBytes,
   });
 }
 
@@ -129,7 +145,7 @@ export function getEnvelopeFields(envelope: SignedEnvelope) {
     timestampMs: Number(envelope.timestamp),
     nonce: bytesToBase64(envelope.nonce),
     signature: bytesToBase64(envelope.signature),
-    message: bytesToBase64(envelope.message)
+    message: bytesToBase64(envelope.message),
   };
 }
 
@@ -143,7 +159,7 @@ export function envelopeToJSON(envelope: SignedEnvelope) {
     timestamp: fields.timestamp,
     nonce: fields.nonce,
     signature: fields.signature,
-    message: fields.message
+    message: fields.message,
   };
 }
 
@@ -162,6 +178,6 @@ export function envelopeFromJSON(json: {
     timestamp: json.timestamp,
     nonce: json.nonce,
     signature: json.signature,
-    message: json.message
+    message: json.message,
   });
 }
