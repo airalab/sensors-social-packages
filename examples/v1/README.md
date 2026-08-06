@@ -43,19 +43,21 @@ All examples are validated in the test suite (`tests/` directory):
 
 ### Reading Binary Files
 ```typescript
-import { Message } from '@sensors-social/codec';
+import { MessageSchema, fromBinary } from '@sensors-social/codec';
 import * as fs from 'fs';
 
 const binData = fs.readFileSync('examples/v1/urban.bin');
-const msg = Message.deserializeBinary(binData);
+const msg = fromBinary(MessageSchema, binData);
 
 // Access data
-const publicList = msg.getUrban()?.getPublicList() || [];
-publicList.forEach(sensor => {
-  if (sensor.hasTemperatureC()) {
-    console.log('Temperature:', sensor.getTemperatureC(), '°C');
-  }
-});
+if (msg.payload.case === 'urban') {
+  const publicList = msg.payload.value.public;
+  publicList.forEach(sensor => {
+    if (sensor.sensor.case === 'temperatureC') {
+      console.log('Temperature:', sensor.sensor.value, '°C');
+    }
+  });
+}
 ```
 
 ### Creating Binary Messages

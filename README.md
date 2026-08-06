@@ -11,26 +11,30 @@ npm install @sensors-social/codec
 ```
 
 ```typescript
-import { create } from '@bufbuild/protobuf';
-import { Message, Meta, UrbanSchema, UrbanPayloadSchema } from '@sensors-social/codec';
+import { create, toBinary } from '@bufbuild/protobuf';
+import {
+  MessageSchema,
+  UrbanSchema,
+  UrbanPayloadSchema,
+  createMeta
+} from '@sensors-social/codec';
 
 // Create a telemetry message
-const msg = new Message();
-const meta = new Meta();
-meta.owner = '4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ'; // SS58 address
-msg.metadata = meta;
-
-// Add sensor readings using modern @bufbuild API
-const payload = create(UrbanPayloadSchema, {
-  public: [
-    create(UrbanSchema, { sensor: { case: 'temperatureC', value: 21.4 } }),
-    create(UrbanSchema, { sensor: { case: 'pm25UgM3', value: 12.5 } })
-  ]
+const msg = create(MessageSchema, {
+  metadata: createMeta('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ'),
+  payload: {
+    case: 'urban',
+    value: create(UrbanPayloadSchema, {
+      public: [
+        create(UrbanSchema, { sensor: { case: 'temperatureC', value: 21.4 } }),
+        create(UrbanSchema, { sensor: { case: 'pm25UgM3', value: 12.5 } })
+      ]
+    })
+  }
 });
-msg.setUrban(payload);
 
 // Serialize to binary
-const bytes = msg.serializeBinary();
+const bytes = toBinary(MessageSchema, msg);
 ```
 
 See [examples/](./examples/v1/) for JSON views and [tests/](./tests/) for working code.

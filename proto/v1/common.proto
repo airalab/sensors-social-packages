@@ -54,7 +54,7 @@ message EncryptedData {
   bytes nonce = 4;
   
   // AEAD ciphertext including the authentication tag.
-  // Contains the encrypted protobuf-serialized payload (UrbanV1 or InsightV1)
+  // Contains the encrypted protobuf-serialized payload (UrbanProtected or InsightProtected)
   // plus a 16-byte Poly1305/GCM authentication tag appended.
   // Note: In JSON encoded as base64 format
   bytes ciphertext = 5;
