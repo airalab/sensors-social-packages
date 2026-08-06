@@ -10,7 +10,7 @@
 ```
 ┌────────────┐                ┌─────────────────┐              ┌─────────────────┐
 │  IoT       │   Signed       │  Connectivity   │   Raw        │  Backend/Map    │
-│  Sensor    │──────────────▶ │  Layer          │────────────▶ │  Infrastructure │
+│  Sensor    │──────────────> │  Layer          │────────────> │  Infrastructure │
 │  Device    │   Envelope     │  (Pass-through) │   Message    │                 │
 └────────────┘                └─────────────────┘              └─────────────────┘
      │                              │                                  │
