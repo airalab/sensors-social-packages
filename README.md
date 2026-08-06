@@ -1,269 +1,123 @@
-# sensors-social-codec
+# @sensors-social/codec
 
-Shared **message** schemas and encodings for sensors.social telemetry  
-(firmware ↔ connectivity ↔ map ↔ CPS-aligned `meta` / `payload`).
+> Protocol Buffers message schemas for sensors.social telemetry
 
-Wire format: **Protocol Buffers** (binary), MCU-friendly.
+Binary-first encoding for IoT sensor data with built-in privacy controls. Designed for resource-constrained devices and efficient network transmission.
 
-## Installation
+## Quick Start
 
 ```bash
 npm install @sensors-social/codec
 ```
 
-## Usage
-
 ```typescript
-import { Message, Meta, UrbanPayload, Urban, Location } from '@sensors-social/codec';
+import { Message, Meta, UrbanPayload, Urban } from '@sensors-social/codec';
 
-// Create a message
+// Create a telemetry message
 const msg = new Message();
-const meta = new Meta();
-meta.setOwner(ownerPublicKeyBytes); // 32 bytes Ed25519 public key
-msg.setMetadata(meta);
+msg.setMetadata(new Meta().setOwner(ownerAddress));
 
-// Create urban measurements - each sensor reading is a separate Urban message with oneof
-const temp = new Urban();
-temp.setTemperatureC(22.5);
+// Add sensor readings
+const payload = new UrbanPayload();
+payload.addPublic(new Urban().setTemperatureC(21.4));
+payload.addPublic(new Urban().setPm25UgM3(12.5));
 
-const humidity = new Urban();
-humidity.setHumidityPct(65);
-
-const pm25 = new Urban();
-pm25.setPm25UgM3(12.5);
-
-const location = new Urban();
-const loc = new Location();
-loc.setLat(51.5074);
-loc.setLon(-0.1278);
-loc.setHeightM(11);
-location.setLocation(loc);
-
-// Add all measurements as public (visible to all)
-const urbanPayload = new UrbanPayload();
-urbanPayload.addPublic(temp);
-urbanPayload.addPublic(humidity);
-urbanPayload.addPublic(pm25);
-urbanPayload.addPublic(location);
-msg.setUrban(urbanPayload);
+msg.setUrban(payload);
 
 // Serialize to binary
 const bytes = msg.serializeBinary();
-
-// Deserialize from binary
-const decoded = Message.deserializeBinary(bytes);
 ```
 
-### With Protected Sections
+See [examples/](./examples/v1/) for JSON views and [tests/](./tests/) for working code.
 
-```typescript
-import { Message, UrbanPayload, Urban, UrbanProtected, EncryptedData } from '@sensors-social/codec';
+## What's Inside
 
-const urbanPayload = new UrbanPayload();
+### Device Types
 
-// Public measurements (visible to everyone) - each sensor is a separate Urban message
-const temp = new Urban();
-temp.setTemperatureC(22.5);
-urbanPayload.addPublic(temp);
+**Urban** — Outdoor environmental monitoring
+- Air quality: PM10, PM2.5, CO, O₃, NO₂, AQI
+- Weather: Temperature, humidity, pressure
+- Noise: Max/average sound levels
+- Radiation: Ionizing radiation dose rate
+- Location: GPS coordinates
 
-const pm25 = new Urban();
-pm25.setPm25UgM3(12.5);
-urbanPayload.addPublic(pm25);
+**Insight** — Indoor climate monitoring
+- Climate: Temperature, humidity, pressure
+- Air quality: CO₂ concentration
+- Location: GPS coordinates
 
-// Protected section for recipient 1
-// Create UrbanProtected message with measurements to encrypt
-const protected1 = new UrbanProtected();
-const privTemp1 = new Urban();
-privTemp1.setTemperatureC(23.1);
-protected1.addProtected(privTemp1);
+### Privacy Models
 
-const encrypted1 = new EncryptedData();
-encrypted1.setVersion(1);
-encrypted1.setAlgorithm('xchacha20');
-encrypted1.setFrom(sensorPublicKeyBytes);
-encrypted1.setNonce(nonce1);
-encrypted1.setCiphertext(encrypt(protected1.serializeBinary())); // Serialize UrbanProtected
-urbanPayload.addProtected(encrypted1);
-
-// Protected section for recipient 2
-const protected2 = new UrbanProtected();
-const privPm25 = new Urban();
-privPm25.setPm25UgM3(15.8);
-protected2.addProtected(privPm25);
-
-const encrypted2 = new EncryptedData();
-encrypted2.setVersion(1);
-encrypted2.setAlgorithm('xchacha20');
-encrypted2.setFrom(sensorPublicKeyBytes);
-encrypted2.setNonce(nonce2);
-encrypted2.setCiphertext(encrypt(protected2.serializeBinary())); // Serialize UrbanProtected
-urbanPayload.addProtected(encrypted2);
-
-const msg = new Message();
-msg.setUrban(urbanPayload);
+**Fully Public** — Share all data openly
+```
+Public: [Temp, PM2.5, Location]
+Protected: []
 ```
 
-### HTTP Transport with SignedEnvelope
-
-```typescript
-import { SignedEnvelope, Message } from '@sensors-social/codec';
-
-// Create the telemetry message
-const message = new Message();
-// ... set metadata and measurements
-
-// Serialize message to bytes first
-const messageBytes = message.serializeBinary();
-
-// Wrap in signed envelope
-const envelope = new SignedEnvelope();
-// sensor_id is Ed25519 public key bytes (32 bytes)
-envelope.setSensorId(sensorPublicKeyBytes);
-// timestamp is Unix timestamp in milliseconds
-envelope.setTimestamp(Date.now());
-// nonce is random bytes (16-32 bytes recommended)
-envelope.setNonce(crypto.getRandomValues(new Uint8Array(16)));
-// message is raw bytes, not Message object
-envelope.setMessage(messageBytes);
-
-// Compute Ed25519 signature (64 bytes)
-const signature = computeEd25519Signature(envelope);
-envelope.setSignature(signature);
-
-// Send to connectivity endpoint
-const response = await fetch('https://sensors.social/api/v1/telemetry', {
-  method: 'POST',
-  headers: { 'Content-Type': 'application/protobuf' },
-  body: envelope.serializeBinary()
-});
+**Fully Private** — Encrypt everything
+```
+Public: []
+Protected: [🔒 All sensors → Owner]
 ```
 
-### Connectivity Layer (No Decoding)
-
-The connectivity layer validates and forwards without deserializing the message:
-
-```typescript
-// Connectivity endpoint receives binary protobuf
-const envelope = SignedEnvelope.deserializeBinary(requestBody);
-
-// Verify signature
-verifyEd25519Signature(envelope);
-
-// Get message bytes without decoding
-const messageBytes = envelope.getMessage(); // Raw bytes
-
-// Forward to backend without any parsing
-await forwardToBackend(messageBytes);
+**Mixed** — Most common approach
+```
+Public: [Temp, PM2.5, Approximate location]
+Protected: [
+  🔒 Precise GPS + Noise → City Authority
+  🔒 All sensors → Device Owner
+]
 ```
 
-### Backend (Full Decoding)
+### Data Flow
 
-Only the backend deserializes and processes the message:
-
-```typescript
-// Backend receives message bytes
-const message = Message.deserializeBinary(messageBytes);
-
-// Now decode metadata and measurements
-const metadata = message.getMetadata();
-const owner = metadata?.getOwner();
-
-// Access measurements
-const urbanPayload = message.getUrban();
-
-// Public measurements (always accessible) - each is a separate Urban message
-const publicList = urbanPayload?.getPublicList() || [];
-for (const measurement of publicList) {
-  if (measurement.hasTemperatureC()) {
-    const temp = measurement.getTemperatureC();
-    // ... process temperature
-  }
-  if (measurement.hasPm25UgM3()) {
-    const pm25 = measurement.getPm25UgM3();
-    // ... process PM2.5
-  }
-  if (measurement.hasLocation()) {
-    const location = measurement.getLocation();
-    // ... process location
-  }
-}
-
-// Protected sections (requires decryption)
-const protectedSections = urbanPayload?.getProtectedList() || [];
-for (const encrypted of protectedSections) {
-  // Try to decrypt with recipient's private key
-  const decryptedBytes = tryDecrypt(encrypted, recipientPrivateKey);
-  if (decryptedBytes) {
-    // Ciphertext contains serialized UrbanProtected message
-    const urbanProtected = UrbanProtected.deserializeBinary(decryptedBytes);
-    const measurements = urbanProtected.getProtectedList();
-    // ... process decrypted measurements
-  }
-}
 ```
+IoT Device  →  Connectivity Layer  →  Backend/Map
+(creates)       (validates)            (processes)
+```
+
+- **Device**: Measures, serializes, signs
+- **Connectivity**: Validates signature, forwards raw bytes
+- **Backend**: Deserializes, stores, visualizes
+
+## Features
+
+✅ **Compact** — Protobuf binary encoding (20-50% smaller than JSON)  
+✅ **Privacy** — Selective encryption (public + multiple encrypted sections)  
+✅ **Fast** — Zero-copy pass-through at connectivity layer  
+✅ **Typed** — Full TypeScript definitions  
+✅ **Standard** — Robonomics CPS encryption format
+
+## Documentation
+
+- **[Overview](./docs/overview.md)** — Architecture, encryption, examples
+- **[Examples](./examples/v1/)** — JSON views of messages
+- **[Proto files](./proto/v1/)** — Schema definitions
 
 ## Development
 
 ```bash
-# Install dependencies
-npm install
-
-# Generate TypeScript from proto files
-npm run proto:generate
-
-# Build the package
-npm run build
-
-# Clean generated files
-npm run clean
+npm install          # Install dependencies
+npm run build        # Generate code from proto files
+npm test             # Run tests
 ```
 
-## Layout
+## Schema Structure
 
-```text
-proto/v1/          Protobuf definitions (source of truth for structure)
-src/               TypeScript source files
-gen/               Generated protobuf code (from proto files)
-dist/              Compiled JavaScript and type definitions
-docs/              Human-readable notes (units, CPS mapping)
-examples/v1/       Example payloads (JSON views + protobuf text format)
+```
+Message
+├── metadata (owner address)
+└── payload (one of)
+    ├── UrbanPayload (outdoor)
+    │   ├── public: [Urban, Urban, ...]
+    │   └── protected: [EncryptedData, ...]
+    └── InsightPayload (indoor)
+        ├── public: [Insight, Insight, ...]
+        └── protected: [EncryptedData, ...]
 ```
 
-Schema **version** is the path / package (`v1`), not a field inside `Message`. Breaking changes → `v2/`.
+Each `Urban`/`Insight` message contains one sensor reading. Send multiple messages for multiple readings.
 
-## Message shape (v1)
+## License
 
-Aligned with [CPS Data Privacy Model](https://github.com/airalab/robonomics/tree/master/frame/cps#data-privacy-model):
-
-| Field          | Role                                                                             |
-| -------------- | -------------------------------------------------------------------------------- |
-| `metadata`     | Non-measurement info (`owner`)                                                   |
-| `payload` | `oneof`: `urban` **or** `insight` (measurement sets differ; includes `location`) |
-
-```protobuf
-message Message {
-  Meta metadata = 1;
-  oneof payload {
-    Urban urban = 2;
-    Insight insight = 3;
-  }
-}
-```
-
-`device_model` is implied by which `oneof measurements` branch is set — no separate board/chip schema.
-
-## Encodings
-
-| Encoding                  | Use                                              |
-| ------------------------- | ------------------------------------------------ |
-| **protobuf binary**       | Connectivity ingest / transport                  |
-| JSON / textproto examples | Docs / debugging only (not the binary wire form) |
-
-How the blob is signed and wrapped in HTTP is defined by the [sensors-connectivity integration guide](https://github.com/akagi-dev/sensors-connectivity/blob/main/docs/architecture/integration-guide.md), not here.
-
-## Products
-
-| Measurements branch | Typical metrics                                    |
-| ------------------- | -------------------------------------------------- |
-| `Urban`             | PM, noise, climate, gases/AQI, radiation, location (supports public + protected sections) |
-| `Insight`           | Indoor climate, CO₂, location (supports public + protected sections) |
+Apache-2.0
