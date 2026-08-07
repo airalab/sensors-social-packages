@@ -1,5 +1,7 @@
 packages:
   - packages/*
+allowBuilds:
+  '@bufbuild/buf': false
 
 onlyBuiltDependencies:
   - '@bufbuild/buf'
