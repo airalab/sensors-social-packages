@@ -1,16 +1,12 @@
-// Main entry point for @sensors-social/codec package
+// Main entry point for @sensors-social/proto package
 
-// Export codec helpers
-export * from './codec';
-
-// Export new helper functions
-export * from './helpers';
-
-// Re-export protobuf types
-export type { Meta, EncryptedData } from './gen/common_pb';
-export type { Location } from './gen/common_pb';
-export { MetaSchema, EncryptedDataSchema } from './gen/common_pb';
-export { LocationSchema } from './gen/common_pb';
+// Re-export protobuf types and schemas
+export type { Meta, EncryptedData, Location } from './gen/common_pb';
+export {
+  MetaSchema,
+  EncryptedDataSchema,
+  LocationSchema,
+} from './gen/common_pb';
 
 export type { Urban, UrbanPayload, UrbanProtected } from './gen/urban_pb';
 export {

@@ -1,0 +1,60 @@
+/**
+ * Encryption utilities for sensors.social telemetry
+ * Following Robonomics CPS standard
+ * Using Node.js built-in crypto for maximum compatibility
+ *
+ * Based on: https://github.com/airalab/robonomics/tree/master/tools/libcps
+ */
+
+import type { EncryptedData } from '@sensors-social/proto';
+import { create, EncryptedDataSchema } from '@sensors-social/proto';
+
+// Re-export key derivation functions
+export type { CryptoScheme } from './kdf';
+export {
+  HKDF_SALT,
+  deriveSharedSecretEd25519,
+  deriveEncryptionKey,
+  deriveKeyFromECDH,
+} from './kdf';
+
+// Re-export AES-256-GCM encryption
+export type { EncryptionResult as AesGcmEncryptionResult } from './aesgcm';
+export {
+  AESGCM256_ALGORITHM,
+  AESGCM_NONCE_SIZE,
+  AESGCM_TAG_SIZE,
+  encryptAesGcm256,
+  decryptAesGcm256,
+} from './aesgcm';
+
+/**
+ * Encryption algorithm types
+ */
+export type EncryptionAlgorithm = 'aesgcm256';
+
+/**
+ * Options for creating encrypted data
+ */
+export interface CreateEncryptedDataOptions {
+  version?: number;
+  algorithm?: EncryptionAlgorithm;
+  from: Uint8Array; // Sender's public key
+  nonce: Uint8Array;
+  ciphertext: Uint8Array;
+}
+
+/**
+ * Create EncryptedData structure compatible with protobuf
+ */
+export function createEncryptedData(
+  options: CreateEncryptedDataOptions
+): EncryptedData {
+  return create(EncryptedDataSchema, {
+    version: options.version ?? 1,
+    algorithm: options.algorithm ?? 'aesgcm256',
+    from: options.from,
+    nonce: options.nonce,
+    ciphertext: options.ciphertext,
+  });
+}

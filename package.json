@@ -1,26 +1,21 @@
 {
-  "name": "@sensors-social/codec",
+  "name": "@sensors-social/monorepo",
   "version": "0.1.0",
-  "description": "Shared message schemas and encodings for sensors.social telemetry (TypeScript/Protocol Buffers)",
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "files": [
-    "dist",
-    "proto"
+  "private": true,
+  "description": "Monorepo for sensors.social telemetry packages",
+  "workspaces": [
+    "packages/*"
   ],
   "scripts": {
-    "clean": "rm -rf dist src/gen",
-    "proto:generate": "npx buf generate",
-    "compile": "tsc",
-    "build": "npm run clean && npm run proto:generate && npm run compile",
-    "prepare": "husky",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
+    "build": "npm run build --workspaces --if-present",
+    "clean": "npm run clean --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "test:coverage": "npm run test:coverage --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "lint:fix": "npm run lint:fix --workspaces --if-present",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "prepare": "husky"
   },
   "keywords": [
     "sensors",
@@ -28,14 +23,12 @@
     "protobuf",
     "protocol-buffers",
     "iot",
-    "cps"
+    "cps",
+    "monorepo"
   ],
   "author": "",
   "license": "Apache-2.0",
   "devDependencies": {
-    "@bufbuild/buf": "^1.72.0",
-    "@bufbuild/protobuf": "^2.13.0",
-    "@bufbuild/protoc-gen-es": "^2.13.0",
     "@eslint/js": "^10.0.1",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.1.2",
@@ -52,10 +45,6 @@
     "ts-node": "^10.9.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.66.0"
-  },
-  "dependencies": {
-    "@polkadot/util": "^14.0.3",
-    "@polkadot/util-crypto": "^14.0.3"
   },
   "lint-staged": {
     "*.{ts,js,mjs}": [

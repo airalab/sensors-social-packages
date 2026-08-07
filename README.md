@@ -1,33 +1,47 @@
-# @sensors-social/codec
+# @sensors-social
 
-> Protocol Buffers message schemas for sensors.social telemetry
+> Monorepo for sensors.social telemetry packages
 
 Binary-first encoding for IoT sensor data with built-in privacy controls. Designed for resource-constrained devices and efficient network transmission.
 
-## Quick Start
+## Packages
+
+### [@sensors-social/proto](./packages/proto)
+Protocol Buffer message schemas for sensors.social telemetry. Provides TypeScript types and schemas for encoding/decoding sensor data.
 
 ```bash
-npm install @sensors-social/codec
+npm install @sensors-social/proto
 ```
 
+### [@sensors-social/crypto](./packages/crypto)
+Encryption utilities and helpers for working with encrypted sensor data. Provides types and interfaces for encryption workflows.
+
+```bash
+npm install @sensors-social/crypto
+```
+
+## Quick Start
+
 ```typescript
-import { create, toBinary } from '@bufbuild/protobuf';
+import { create, toBinary } from '@sensors-social/proto';
 import {
   MessageSchema,
   UrbanSchema,
   UrbanPayloadSchema,
-  createMeta
-} from '@sensors-social/codec';
+  MetaSchema,
+} from '@sensors-social/proto';
 
 // Create a telemetry message
 const msg = create(MessageSchema, {
-  metadata: createMeta('4CvP46mxFm54eBbTMFayHK7n38MaXo7gCbq7KCHSd28xrWSJ'),
+  metadata: create(MetaSchema, {
+    owner: new Uint8Array(32) // 32-byte public key
+  }),
   payload: {
     case: 'urban',
     value: create(UrbanPayloadSchema, {
       public: [
         create(UrbanSchema, { sensor: { case: 'temperatureC', value: 21.4 } }),
-        create(UrbanSchema, { sensor: { case: 'pm25UgM3', value: 12.5 } })
+        create(UrbanSchema, { sensor: { case: 'pm25UgM3', value: 8.1 } })
       ]
     })
   }
@@ -37,11 +51,7 @@ const msg = create(MessageSchema, {
 const bytes = toBinary(MessageSchema, msg);
 ```
 
-See [examples/](./examples/v1/) for JSON views and [tests/](./tests/) for working code.
-
-## What's Inside
-
-### Device Types
+## Device Types
 
 **Urban** — Outdoor environmental monitoring
 - Air quality: PM10, PM2.5, CO, O₃, NO₂, AQI
@@ -55,77 +65,45 @@ See [examples/](./examples/v1/) for JSON views and [tests/](./tests/) for workin
 - Air quality: CO₂ concentration
 - Location: GPS coordinates
 
-### Privacy Models
+## Privacy Models
 
-**Fully Public** — Share all data openly
-```
-Public: [Temp, PM2.5, Location]
-Protected: []
-```
+Messages support selective encryption with public and protected sections. See [integration examples](./examples/integration/) for implementation details using third-party libraries.
 
-**Fully Private** — Encrypt everything
-```
-Public: []
-Protected: [🔒 All sensors → Owner]
-```
+## Examples
 
-**Mixed** — Most common approach
-```
-Public: [Temp, PM2.5, Approximate location]
-Protected: [
-  🔒 Precise GPS + Noise → City Authority
-  🔒 All sensors → Device Owner
-]
-```
-
-### Data Flow
-
-```
-IoT Device  →  Connectivity Layer  →  Backend/Map
-(creates)       (validates)            (processes)
-```
-
-- **Device**: Measures, serializes, signs
-- **Connectivity**: Validates signature, forwards raw bytes
-- **Backend**: Deserializes, stores, visualizes
-
-## Features
-
-✅ **Compact** — Protobuf binary encoding (20-50% smaller than JSON)  
-✅ **Privacy** — Selective encryption (public + multiple encrypted sections)  
-✅ **Fast** — Zero-copy pass-through at connectivity layer  
-✅ **Typed** — Full TypeScript definitions  
-✅ **Standard** — Robonomics CPS encryption format
+- **[Basic Examples](./examples/v1/)** — Creating and reading messages
+- **[Integration Examples](./examples/integration/)** — Using third-party libraries (SS58 addresses, encryption, timestamps)
 
 ## Documentation
 
-- **[Overview](./docs/overview.md)** — Architecture, encryption, examples
-- **[Examples](./examples/v1/)** — JSON views of messages
-- **[Proto files](./proto/v1/)** — Schema definitions
+- **[Proto Package](./packages/proto/README.md)** — Protocol Buffer schemas
+- **[Crypto Package](./packages/crypto/README.md)** — Encryption utilities
+- **[Proto Files](./proto/v1/)** — Schema definitions
 
 ## Development
 
 ```bash
-npm install          # Install dependencies
-npm run build        # Generate code from proto files
-npm test             # Run tests
+# Install dependencies
+npm install
+
+# Build all packages
+npm run build
+
+# Run tests
+npm test
+
+# Lint code
+npm run lint
 ```
 
-## Schema Structure
+## Features
 
-```
-Message
-├── metadata (owner address)
-└── payload (one of)
-    ├── UrbanPayload (outdoor)
-    │   ├── public: [Urban, Urban, ...]
-    │   └── protected: [EncryptedData, ...]
-    └── InsightPayload (indoor)
-        ├── public: [Insight, Insight, ...]
-        └── protected: [EncryptedData, ...]
-```
-
-Each `Urban`/`Insight` message contains one sensor reading. Send multiple messages for multiple readings.
+✅ **Compact** — Protobuf binary encoding (efficient for IoT)  
+✅ **Privacy** — Selective encryption (public + multiple encrypted sections)  
+✅ **Fast** — Zero-copy pass-through at connectivity layer  
+✅ **Typed** — Full TypeScript definitions  
+✅ **Standard** — Robonomics CPS encryption format  
+✅ **Modular** — Separate packages for different concerns
 
 ## License
 

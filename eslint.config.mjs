@@ -25,9 +25,48 @@ export default tseslint.config(
       'node_modules/**',
       'src/gen/**',
       'coverage/**',
+      'examples/**',
       '*.config.js',
       '*.config.mjs',
+      '**/*.d.ts',
+      '**/tests/**/*.js',
+      '**/tests/**/*.d.ts',
+      '**/tests/**/*.js.map',
+      '**/tests/**/*.d.ts.map',
     ],
+  },
+  {
+    files: ['**/tests/**/*.ts', '**/*.test.ts', '**/*.spec.ts'],
+    languageOptions: {
+      globals: {
+        describe: 'readonly',
+        it: 'readonly',
+        expect: 'readonly',
+        beforeEach: 'readonly',
+        afterEach: 'readonly',
+        beforeAll: 'readonly',
+        afterAll: 'readonly',
+        jest: 'readonly',
+      },
+    },
+  },
+  {
+    files: ['**/*.js', '**/jest.config.js'],
+    languageOptions: {
+      globals: {
+        module: 'readonly',
+        require: 'readonly',
+        exports: 'readonly',
+        __dirname: 'readonly',
+        __filename: 'readonly',
+        process: 'readonly',
+        Buffer: 'readonly',
+        console: 'readonly',
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-require-imports': 'off',
+    },
   },
   {
     rules: {
