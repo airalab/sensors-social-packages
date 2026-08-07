@@ -1,4 +1,4 @@
-# Sensors.socia Codecs Overview
+# Sensors.social Protocol Overview
 
 ## Goals
 
