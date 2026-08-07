@@ -49,29 +49,6 @@ Convert between ISO 8601 strings and Unix timestamps for the SignedEnvelope.
 npx ts-node examples/integration/timestamps.ts
 ```
 
-### XChaCha20-Poly1305 Encryption
-**File:** `xchacha20-encryption.ts`  
-**Library:** `@noble/ciphers`
-
-Encrypt and decrypt sensitive sensor data using authenticated encryption.
-
-```bash
-npx ts-node examples/integration/xchacha20-encryption.ts
-```
-
-## Package Philosophy
-
-The `@sensors-social` packages provide:
-- **@sensors-social/proto** - Protocol Buffer schemas and types
-- **@sensors-social/crypto** - Encryption helpers and types
-
-They are intentionally minimal and don't include heavy dependencies. Instead:
-- Use **@polkadot/util-crypto** for Substrate/Polkadot address handling
-- Use **@noble/ciphers** or **Node.js crypto** for encryption
-- Use **built-in APIs** for base64 and timestamps
-
-This keeps packages lightweight and lets you choose your own implementations.
-
 ## Alternative Libraries
 
 ### For Encryption
