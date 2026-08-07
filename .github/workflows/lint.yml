@@ -19,9 +19,6 @@ jobs:
 
       - uses: pnpm/setup@v2
 
-      - name: Install dependencies
-        run: pnpm install
-
       - name: Check code formatting
         run: pnpm run format:check
 

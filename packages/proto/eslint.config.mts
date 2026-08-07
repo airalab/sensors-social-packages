@@ -4,16 +4,12 @@ import globals from 'globals';
 
 export default tseslint.config(
   {
-    ignores: [
-      'coverage/**',
-      'dist/**',
-      'src/gen/**',
-    ],
+    ignores: ['coverage/**', 'dist/**', 'src/gen/**'],
   },
   eslint.configs.recommended,
   tseslint.configs.recommended,
   {
-    files: ["src/**/*.ts"],
+    files: ['src/**/*.ts'],
     languageOptions: {
       parser: tseslint.parser,
       parserOptions: {
@@ -21,14 +17,14 @@ export default tseslint.config(
         tsconfigRootDir: import.meta.dirname,
       },
       globals: {
-        ...globals.es2025
-      }
+        ...globals.es2025,
+      },
     },
     rules: {
-      "no-unused-vars": "warn",
-      "no-undef": "error",
-      "prefer-const": "error",
-      "no-var": "error"
+      'no-unused-vars': 'warn',
+      'no-undef': 'error',
+      'prefer-const': 'error',
+      'no-var': 'error',
     },
   }
 );
