@@ -1,0 +1,130 @@
+'use strict';
+Object.defineProperty(exports, '__esModule', { value: true });
+exports.ENCRYPT_VECTORS =
+  exports.AES_GCM_VECTORS =
+  exports.HKDF_VECTORS =
+  exports.ED25519_ECDH_VECTORS =
+    void 0;
+exports.hexToBytes = hexToBytes;
+exports.bytesToHex = bytesToHex;
+exports.ED25519_ECDH_VECTORS = [
+  [
+    '0101010101010101010101010101010101010101010101010101010101010101',
+    '8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c',
+    '4150985bdebdc58f3e3c59cc2274570ea847a9812089b835593aeb0f1829d621',
+  ],
+  [
+    '0101010101010101010101010101010101010101010101010101010101010101',
+    '8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394',
+    '4181d7302557342bdb6d061c4b1eebea828ecb625c3368b7111680793307220b',
+  ],
+  [
+    '0202020202020202020202020202020202020202020202020202020202020202',
+    '8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c',
+    '4181d7302557342bdb6d061c4b1eebea828ecb625c3368b7111680793307220b',
+  ],
+  [
+    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    'a2f96ca5200376b6756b152834971f271b078f74f15ec409e307c53d4e68f9c4',
+    '190ae9b11a0d48ca394f52330f904f5ab91e25f995c3c5d40ed1ebfa671cdf64',
+  ],
+  [
+    '1111111111111111111111111111111122222222222222222222222222222222',
+    'e734ea6c2b6257de72355e472aa05a4c487e6b463c029ed306df2f01b5636b58',
+    '190ae9b11a0d48ca394f52330f904f5ab91e25f995c3c5d40ed1ebfa671cdf64',
+  ],
+];
+exports.HKDF_VECTORS = [
+  [
+    '4150985bdebdc58f3e3c59cc2274570ea847a9812089b835593aeb0f1829d621',
+    '127cc72ec661b3da60ae651cc432cdf05172169b50ddcce15021edfa917e21a3',
+  ],
+  [
+    '4181d7302557342bdb6d061c4b1eebea828ecb625c3368b7111680793307220b',
+    '3786d7e58731b989f86ec993f684e52187473ace7ca0a97a39a56dd26d82fbf5',
+  ],
+  [
+    '190ae9b11a0d48ca394f52330f904f5ab91e25f995c3c5d40ed1ebfa671cdf64',
+    'e60e05f2a5f05c1922e9eb9b6b98bcec5228ad2485e5ef2e841c063e942530dd',
+  ],
+];
+exports.AES_GCM_VECTORS = [
+  [
+    '127cc72ec661b3da60ae651cc432cdf05172169b50ddcce15021edfa917e21a3',
+    '000102030405060708090a0b',
+    '850',
+    'da7a64d7c20cea65161cab8b01d344210d613c',
+  ],
+  [
+    '3786d7e58731b989f86ec993f684e52187473ace7ca0a97a39a56dd26d82fbf5',
+    '000102030405060708090a0b',
+    '850',
+    '31ffdff4407a99a4fb8c85cc5be4111280e6fb',
+  ],
+  [
+    'e60e05f2a5f05c1922e9eb9b6b98bcec5228ad2485e5ef2e841c063e942530dd',
+    '000102030405060708090a0b',
+    '850',
+    '6060b7d1179a44f4f449309280d6fa0438609c',
+  ],
+];
+exports.ENCRYPT_VECTORS = [
+  [
+    '0101010101010101010101010101010101010101010101010101010101010101',
+    '8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c',
+    '850',
+    '000102030405060708090a0b',
+    '127cc72ec661b3da60ae651cc432cdf05172169b50ddcce15021edfa917e21a3',
+    'da7a64d7c20cea65161cab8b01d344210d613c',
+    '4FKkYaWDUkairCj7PniuyCsrVWBk6SFDRjMTHmEwBz2UBqc9',
+  ],
+  [
+    '0101010101010101010101010101010101010101010101010101010101010101',
+    '8139770ea87d175f56a35466c34c7ecccb8d8a91b4ee37a25df60f5b8fc9b394',
+    '850',
+    '000102030405060708090a0b',
+    '3786d7e58731b989f86ec993f684e52187473ace7ca0a97a39a56dd26d82fbf5',
+    '31ffdff4407a99a4fb8c85cc5be4111280e6fb',
+    '4FKkYaWDUkairCj7PniuyCsrVWBk6SFDRjMTHmEwBz2UBqc9',
+  ],
+  [
+    '0202020202020202020202020202020202020202020202020202020202020202',
+    '8a88e3dd7409f195fd52db2d3cba5d72ca6709bf1d94121bf3748801b40f6f5c',
+    '850',
+    '000102030405060708090a0b',
+    '3786d7e58731b989f86ec993f684e52187473ace7ca0a97a39a56dd26d82fbf5',
+    '31ffdff4407a99a4fb8c85cc5be4111280e6fb',
+    '4F7YX7z6BMEJmnM2gTWzSmczatVwA9euxEmZmNLTaDnmbfu6',
+  ],
+  [
+    'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+    'a2f96ca5200376b6756b152834971f271b078f74f15ec409e307c53d4e68f9c4',
+    '850',
+    '000102030405060708090a0b',
+    'e60e05f2a5f05c1922e9eb9b6b98bcec5228ad2485e5ef2e841c063e942530dd',
+    '6060b7d1179a44f4f449309280d6fa0438609c',
+    '4HRG42KdgDYNtSYrAnsf84bE7Nq41yzvhhnNHqnrgzLwufu9',
+  ],
+  [
+    '1111111111111111111111111111111122222222222222222222222222222222',
+    'e734ea6c2b6257de72355e472aa05a4c487e6b463c029ed306df2f01b5636b58',
+    '850',
+    '000102030405060708090a0b',
+    'e60e05f2a5f05c1922e9eb9b6b98bcec5228ad2485e5ef2e841c063e942530dd',
+    '6060b7d1179a44f4f449309280d6fa0438609c',
+    '4Fso89vttCkKLngaxgnMEqFhPppGMbopxgeR5ZSaF5hi2nKp',
+  ],
+];
+function hexToBytes(hex) {
+  const bytes = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < hex.length; i += 2) {
+    bytes[i / 2] = parseInt(hex.slice(i, i + 2), 16);
+  }
+  return bytes;
+}
+function bytesToHex(bytes) {
+  return Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+}
+//# sourceMappingURL=test-vectors.js.map

@@ -9,6 +9,7 @@ yarn.lock
 dist/
 src/gen/
 *.tsbuildinfo
+*.map
 
 # IDE
 .vscode/
@@ -20,6 +21,9 @@ src/gen/
 # OS
 .DS_Store
 Thumbs.db
+
+# Gens
+packages/proto/src/gen/*
 
 # Test coverage
 coverage/
