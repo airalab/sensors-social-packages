@@ -67,18 +67,16 @@ const bytes = toBinary(MessageSchema, msg);
 
 ## Privacy Models
 
-Messages support selective encryption with public and protected sections. See [integration examples](./examples/integration/) for implementation details using third-party libraries.
+Messages support selective encryption with public and protected sections. See [overview](./docs/overview.md) for details.
 
 ## Examples
 
-- **[Basic Examples](./examples/v1/)** — Creating and reading messages
-- **[Integration Examples](./examples/integration/)** — Using third-party libraries (SS58 addresses, encryption, timestamps)
+- **[Integration Examples](./examples)** — Using third-party libraries (SS58 addresses, encryption, timestamps)
 
 ## Documentation
 
 - **[Proto Package](./packages/proto/README.md)** — Protocol Buffer schemas
 - **[Crypto Package](./packages/crypto/README.md)** — Encryption utilities
-- **[Proto Files](./proto/v1/)** — Schema definitions
 
 ## Development
 
