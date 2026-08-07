@@ -12,12 +12,12 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: pnpm/setup@v2
-
       - name: Checkout code
         uses: actions/checkout@v7
         with:
           submodules: true
+
+      - uses: pnpm/setup@v2
 
       - name: Install dependencies
         run: pnpm install
