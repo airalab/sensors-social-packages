@@ -38,7 +38,7 @@ export const ED25519_ECDH_VECTORS: [string, string, string][] = [
 ];
 
 /**
- * HKDF test vectors for AES-GCM key derivation
+ * HKDF test vectors for AES-256-GCM key derivation
  * Format: [shared_secret, expected_aes_key]
  * Uses: salt="robonomics-network", info="aes-256-gcm"
  */
@@ -54,6 +54,52 @@ export const HKDF_VECTORS: [string, string][] = [
   [
     '190ae9b11a0d48ca394f52330f904f5ab91e25f995c3c5d40ed1ebfa671cdf64',
     'e60e05f2a5f05c1922e9eb9b6b98bcec5228ad2485e5ef2e841c063e942530dd',
+  ],
+];
+
+/**
+ * HKDF test vectors for XChaCha20Poly1305 key derivation
+ * Format: [shared_secret, expected_xchacha20_key]
+ * Uses: salt="robonomics-network", info="xchacha20poly1305"
+ */
+export const HKDF_XCHACHA20_VECTORS: [string, string][] = [
+  [
+    '4150985bdebdc58f3e3c59cc2274570ea847a9812089b835593aeb0f1829d621',
+    '0e0fb931a0d5633b089544019be7412cbfe9335366a5297709641a3662f51d27',
+  ],
+  [
+    '4181d7302557342bdb6d061c4b1eebea828ecb625c3368b7111680793307220b',
+    '03e7b6e4ec544a2d0cf31b1f6787245f120ee12e79f942ea0c89ac2397c6b489',
+  ],
+  [
+    '190ae9b11a0d48ca394f52330f904f5ab91e25f995c3c5d40ed1ebfa671cdf64',
+    'b4382bed955bc1b2df27930ce5a6d637f6927cb6d90c69bc5b016723f3cf113a',
+  ],
+];
+
+/**
+ * XChaCha20Poly1305 AEAD test vectors
+ * From: https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-xchacha-01#appendix-A.3.1
+ * Format: [key, nonce, aad, plaintext, ciphertext_with_tag]
+ */
+export const XCHACHA20POLY1305_VECTORS: [
+  string,
+  string,
+  string,
+  string,
+  string,
+][] = [
+  [
+    // Key (32 bytes)
+    '808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9f',
+    // Nonce (24 bytes)
+    '404142434445464748494a4b4c4d4e4f5051525354555657',
+    // AAD (12 bytes)
+    '50515253c0c1c2c3c4c5c6c7',
+    // Plaintext
+    '4c616469657320616e642047656e746c656d656e206f662074686520636c617373206f66202739393a204966204920636f756c64206f6666657220796f75206f6e6c79206f6e652074697020666f7220746865206675747572652c2073756e73637265656e20776f756c642062652069742e',
+    // Ciphertext with tag (plaintext length + 16 bytes tag)
+    'bd6d179d3e83d43b9576579493c0e939572a1700252bfaccbed2902c21396cbb731c7f1b0b4aa6440bf3a82f4eda7e39ae64c6708c54c216cb96b72e1213b4522f8c9ba40db5d945b11b69b982c1bb9e3f3fac2bc369488f76b2383565d3fff921f9664c97637da9768812f615c68b13b52e',
   ],
 ];
 

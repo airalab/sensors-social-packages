@@ -2,22 +2,24 @@
   "name": "@sensors-social/proto",
   "version": "0.1.0",
   "description": "Protocol Buffer schemas for sensors.social telemetry",
-  "main": "dist/src/index.js",
-  "types": "dist/src/index.d.ts",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
   "files": [
     "dist",
     "proto"
   ],
   "scripts": {
     "clean": "rm -rf dist src/gen",
-    "proto:generate": "npx buf generate",
+    "proto:generate": "pnpm exec buf generate",
     "compile": "tsc",
-    "build": "npm run clean && npm run proto:generate && npm run compile",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage",
-    "lint": "eslint src tests",
-    "lint:fix": "eslint src tests --fix"
+    "build": "pnpm run proto:generate",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:ui": "vitest --ui",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix"
   },
   "keywords": [
     "sensors",
@@ -29,7 +31,8 @@
   "author": "",
   "license": "Apache-2.0",
   "dependencies": {
-    "@bufbuild/protobuf": "^2.13.0"
+    "@bufbuild/protobuf": "^2.13.0",
+    "jiti": "^2.7.0"
   },
   "devDependencies": {
     "@bufbuild/buf": "^1.72.0",

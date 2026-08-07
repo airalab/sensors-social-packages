@@ -1,14 +1,11 @@
 /**
  * AES-256-GCM encryption implementation
  * Following Robonomics CPS standard
- * Uses Node.js built-in crypto for hardware acceleration
+ * Uses @noble/ciphers for secure and portable implementation
  */
 
-import {
-  createCipheriv,
-  createDecipheriv,
-  randomBytes as nodeRandomBytes,
-} from 'crypto';
+import { gcm } from '@noble/ciphers/aes.js';
+import { randomBytes } from '@noble/ciphers/utils.js';
 import type { CryptoScheme } from './kdf';
 import { deriveKeyFromECDH } from './kdf';
 
@@ -43,7 +40,7 @@ export interface EncryptionResult {
  * @param plaintext - Data to encrypt
  * @param receiverPublicKey - Receiver's public key (32 bytes)
  * @param senderSecretKey - Sender's secret key (32 bytes)
- * @param scheme - Cryptographic scheme ('sr25519' or 'ed25519')
+ * @param scheme - Cryptographic scheme ('ed25519')
  * @returns Encryption result with nonce and ciphertext
  */
 export function encryptAesGcm256(
@@ -61,22 +58,11 @@ export function encryptAesGcm256(
   );
 
   // Generate random nonce (12 bytes for AES-GCM)
-  const nonce = nodeRandomBytes(AESGCM_NONCE_SIZE);
+  const nonce = randomBytes(AESGCM_NONCE_SIZE);
 
   // Encrypt with AES-256-GCM
-  const cipher = createCipheriv('aes-256-gcm', encryptionKey, nonce);
-
-  const encrypted = cipher.update(plaintext);
-  const final = cipher.final();
-  const tag = cipher.getAuthTag();
-
-  // Combine ciphertext and tag
-  const ciphertext = new Uint8Array(
-    encrypted.length + final.length + tag.length
-  );
-  ciphertext.set(encrypted, 0);
-  ciphertext.set(final, encrypted.length);
-  ciphertext.set(tag, encrypted.length + final.length);
+  const cipher = gcm(encryptionKey, nonce);
+  const ciphertext = cipher.encrypt(plaintext);
 
   return { nonce, ciphertext };
 }
@@ -88,7 +74,7 @@ export function encryptAesGcm256(
  * @param nonce - Nonce used for encryption (12 bytes)
  * @param senderPublicKey - Sender's public key (32 bytes)
  * @param receiverSecretKey - Receiver's secret key (32 bytes)
- * @param scheme - Cryptographic scheme ('sr25519' or 'ed25519')
+ * @param scheme - Cryptographic scheme ('ed25519')
  * @returns Decrypted plaintext
  * @throws Error if authentication fails
  */
@@ -115,22 +101,9 @@ export function decryptAesGcm256(
     AESGCM256_ALGORITHM
   );
 
-  // Split ciphertext and tag
-  const tagOffset = ciphertext.length - AESGCM_TAG_SIZE;
-  const actualCiphertext = ciphertext.slice(0, tagOffset);
-  const tag = ciphertext.slice(tagOffset);
-
   // Decrypt with AES-256-GCM
-  const decipher = createDecipheriv('aes-256-gcm', encryptionKey, nonce);
-  decipher.setAuthTag(tag);
-
-  const decrypted = decipher.update(actualCiphertext);
-  const final = decipher.final();
-
-  // Combine decrypted chunks
-  const plaintext = new Uint8Array(decrypted.length + final.length);
-  plaintext.set(decrypted, 0);
-  plaintext.set(final, decrypted.length);
+  const decipher = gcm(encryptionKey, nonce);
+  const plaintext = decipher.decrypt(ciphertext);
 
   return plaintext;
 }

@@ -1,7 +1,6 @@
 /**
  * Encryption utilities for sensors.social telemetry
  * Following Robonomics CPS standard
- * Using Node.js built-in crypto for maximum compatibility
  *
  * Based on: https://github.com/airalab/robonomics/tree/master/tools/libcps
  */
@@ -28,10 +27,20 @@ export {
   decryptAesGcm256,
 } from './aesgcm';
 
+// Re-export XChaCha20Poly1305 encryption
+export type { EncryptionResult as XChaCha20Poly1305EncryptionResult } from './xchacha20poly1305';
+export {
+  XCHACHA20POLY1305_ALGORITHM,
+  XCHACHA20POLY1305_NONCE_SIZE,
+  XCHACHA20POLY1305_TAG_SIZE,
+  encryptXChaCha20Poly1305,
+  decryptXChaCha20Poly1305,
+} from './xchacha20poly1305';
+
 /**
  * Encryption algorithm types
  */
-export type EncryptionAlgorithm = 'aesgcm256';
+export type EncryptionAlgorithm = 'aesgcm256' | 'xchacha20poly1305';
 
 /**
  * Options for creating encrypted data

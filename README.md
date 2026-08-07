@@ -82,16 +82,16 @@ Messages support selective encryption with public and protected sections. See [o
 
 ```bash
 # Install dependencies
-npm install
+pnpm install
 
 # Build all packages
-npm run build
+pnpm run build
 
 # Run tests
-npm test
+pnpm test
 
 # Lint code
-npm run lint
+pnpm run lint
 ```
 
 ## Features

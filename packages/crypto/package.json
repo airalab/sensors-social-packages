@@ -2,6 +2,7 @@
   "name": "@sensors-social/crypto",
   "version": "0.1.0",
   "description": "Encryption and cryptographic utilities for sensors.social telemetry",
+  "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [
@@ -10,12 +11,13 @@
   "scripts": {
     "clean": "rm -rf dist",
     "compile": "tsc",
-    "build": "npm run clean && npm run compile",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix"
+    "build": "echo 'Built via tsc --build from root'",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:ui": "vitest --ui",
+    "lint": "eslint",
+    "lint:fix": "eslint --fix"
   },
   "keywords": [
     "sensors",
@@ -28,14 +30,12 @@
   "author": "",
   "license": "Apache-2.0",
   "dependencies": {
+    "@noble/ciphers": "^2.2.0",
     "@noble/curves": "^2.3.0",
-    "@sensors-social/proto": "^0.1.0",
-    "bn.js": "^5.2.5",
-    "elliptic": "^6.6.1"
+    "@noble/hashes": "^2.3.0",
+    "@sensors-social/proto": "workspace:*"
   },
   "devDependencies": {
-    "@types/bn.js": "^5.2.0",
-    "@types/elliptic": "^6.4.18",
-    "@types/node": "^26.1.2"
+    "@vitest/coverage-v8": "^4.1.10"
   }
 }
