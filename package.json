@@ -1,8 +1,8 @@
 {
   "name": "@sensors-social/monorepo",
   "version": "0.1.0",
-  "private": true,
   "description": "Monorepo for sensors.social telemetry packages",
+  "private": true,
   "scripts": {
     "build": "pnpm --filter @sensors-social/proto run proto:generate && pnpm exec tsc --build",
     "clean": "pnpm exec tsc --build --clean && pnpm run --recursive --if-present clean",
@@ -25,6 +25,7 @@
   ],
   "author": "",
   "license": "Apache-2.0",
+  "packageManager": "pnpm@10.0.0",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@typescript-eslint/eslint-plugin": "^8.66.0",
