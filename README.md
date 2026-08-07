@@ -1,4 +1,6 @@
 # @sensors-social
+[![Lint](https://github.com/airalab/sensors-social-packages/actions/workflows/lint.yml/badge.svg)](https://github.com/airalab/sensors-social-packages/actions/workflows/lint.yml)
+[![Tests](https://github.com/airalab/sensors-social-packages/actions/workflows/test.yml/badge.svg)](https://github.com/airalab/sensors-social-packages/actions/workflows/test.yml)
 
 > Monorepo for sensors.social telemetry packages
 
