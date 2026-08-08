@@ -69,7 +69,7 @@ const bytes = toBinary(MessageSchema, msg);
 
 ## Privacy Models
 
-Messages support selective encryption with public and protected sections. See [overview](./docs/overview.md) for details.
+Messages support selective encryption with public and protected sections. See [protocol](https://github.com/airalab/sensors-social-proto) for details.
 
 ## Examples
 
