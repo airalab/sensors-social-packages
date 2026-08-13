@@ -4,7 +4,7 @@ allowBuilds:
   '@bufbuild/buf': false
 
 minimumReleaseAgeExclude:
-  - '@buf/airalab_sensors-social-proto.bufbuild_es@2.13.0-20260813092530-6f62010f6813.1'
+  - '@buf/airalab_sensors-social-proto.bufbuild_es@2.13.0-20260813092530-6f62010f6813.1 || 2.13.0-20260813100322-6926e49bd656.1'
 
 onlyBuiltDependencies:
   - '@bufbuild/buf'
