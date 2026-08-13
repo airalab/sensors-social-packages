@@ -7,12 +7,12 @@
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-call */
 
 import { encodeAddress, decodeAddress } from '@polkadot/util-crypto';
-import { create, toBinary } from '@sensors-social/proto';
+import { create, toBinary } from '@bufbuild/protobuf';
 import {
   MessageSchema,
   MetaSchema,
-  UrbanPayloadSchema,
-} from '@sensors-social/proto';
+} from '@buf/airalab_sensors-social-proto.bufbuild_es/core/v1/message_pb';
+import { UrbanSchema } from '@buf/airalab_sensors-social-proto.bufbuild_es/device/v1/urban_pb';
 
 // Robonomics Network uses SS58 format 32
 const SS58_FORMAT = 32;

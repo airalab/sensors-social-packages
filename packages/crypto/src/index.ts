@@ -5,8 +5,9 @@
  * Based on: https://github.com/airalab/robonomics/tree/master/tools/libcps
  */
 
-import type { EncryptedData } from '@sensors-social/proto';
-import { create, EncryptedDataSchema } from '@sensors-social/proto';
+import type { Encrypted } from '@buf/airalab_sensors-social-proto.bufbuild_es/crypto/v1/encrypted_pb';
+import { create } from '@bufbuild/protobuf';
+import { EncryptedSchema } from '@buf/airalab_sensors-social-proto.bufbuild_es/crypto/v1/encrypted_pb';
 
 // Re-export key derivation functions
 export type { CryptoScheme } from './kdf';
@@ -54,12 +55,12 @@ export interface CreateEncryptedDataOptions {
 }
 
 /**
- * Create EncryptedData structure compatible with protobuf
+ * Create Encrypted structure compatible with protobuf
  */
 export function createEncryptedData(
   options: CreateEncryptedDataOptions
-): EncryptedData {
-  return create(EncryptedDataSchema, {
+): Encrypted {
+  return create(EncryptedSchema, {
     version: options.version ?? 1,
     algorithm: options.algorithm ?? 'aesgcm256',
     from: options.from,

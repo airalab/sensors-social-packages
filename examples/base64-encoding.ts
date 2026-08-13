@@ -6,8 +6,8 @@
 
 /* eslint-disable @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-member-access */
 
-import { create } from '@sensors-social/proto';
-import { SignedEnvelopeSchema } from '@sensors-social/proto';
+import { create } from '@bufbuild/protobuf';
+import { SignedEnvelopeSchema } from '@buf/airalab_sensors-social-proto.bufbuild_es/crypto/v1/envelope_pb';
 
 // Convert bytes to base64
 function bytesToBase64(bytes: Uint8Array): string {

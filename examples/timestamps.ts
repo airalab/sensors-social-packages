@@ -6,8 +6,8 @@
 
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
 
-import { create, toBinary } from '@sensors-social/proto';
-import { SignedEnvelopeSchema } from '@sensors-social/proto';
+import { create, toBinary } from '@bufbuild/protobuf';
+import { SignedEnvelopeSchema } from '@buf/airalab_sensors-social-proto.bufbuild_es/crypto/v1/envelope_pb';
 
 // Convert ISO string to Unix timestamp (milliseconds)
 function isoToTimestamp(iso: string): number {

@@ -1,7 +1,7 @@
 /**
  * Example: Complete encryption workflow with SignedEnvelope
  *
- * Install: npm install @sensors-social/crypto @sensors-social/proto @noble/curves
+ * Install: npm install @sensors-social/crypto @noble/curves
  */
 
 /* eslint-disable @typescript-eslint/no-unsafe-assignment */
@@ -11,16 +11,17 @@ import {
   decryptXChaCha20Poly1305,
   createEncryptedData,
 } from '@sensors-social/crypto';
+import { create, toBinary, fromBinary } from '@bufbuild/protobuf';
+import { SignedEnvelopeSchema } from '@buf/airalab_sensors-social-proto.bufbuild_es/crypto/v1/envelope_pb';
 import {
-  create,
-  toBinary,
-  fromBinary,
-  SignedEnvelopeSchema,
   MessageSchema,
   MetaSchema,
-  UrbanPayloadSchema,
-  PublicSchema,
-} from '@sensors-social/proto';
+} from '@buf/airalab_sensors-social-proto.bufbuild_es/core/v1/message_pb';
+import {
+  UrbanSchema,
+  UrbanSensorSchema,
+} from '@buf/airalab_sensors-social-proto.bufbuild_es/device/v1/urban_pb';
+import { SDS011Schema } from '@buf/airalab_sensors-social-proto.bufbuild_es/sensor/v1/sensor_pb';
 import { ed25519 } from '@noble/curves/ed25519';
 
 console.log('=== Complete Sensor Data Encryption Workflow ===\n');
@@ -44,11 +45,8 @@ console.log(
 
 // Step 2: Create sensor message with telemetry data
 console.log('Step 2: Create sensor message');
-const publicData = create(PublicSchema, {
-  model: 'SDS011',
-  measurement: 'pm25',
-  value: '12.5',
-  geo: '55.7558,37.6173',
+const publicData = create(UrbanSchema, {
+  sensor: { case: 'pm25UgM3', value: 12.5 },
 });
 
 const message = create(MessageSchema, {

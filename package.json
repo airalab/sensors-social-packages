@@ -4,7 +4,7 @@
   "description": "Monorepo for sensors.social telemetry packages",
   "private": true,
   "scripts": {
-    "build": "pnpm --filter @sensors-social/proto run proto:generate && pnpm exec tsc --build",
+    "build": "pnpm exec tsc --build",
     "clean": "pnpm exec tsc --build --clean && pnpm run --recursive --if-present clean",
     "test": "pnpm run --recursive --if-present test",
     "test:coverage": "pnpm run --recursive --if-present test:coverage",
@@ -17,8 +17,6 @@
   "keywords": [
     "sensors",
     "telemetry",
-    "protobuf",
-    "protocol-buffers",
     "iot",
     "cps",
     "monorepo"
