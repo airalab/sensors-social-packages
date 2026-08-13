@@ -14,8 +14,11 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
-        with:
-          submodules: true
+
+      - name: Configure BSR Registry Auth
+        run: |
+          echo "@buf:registry=https://buf.build/gen/npm/v1/" >> ~/.npmrc
+          echo "//buf.build/gen/npm/v1/:_authToken=${{ secrets.BUF_TOKEN }}" >> ~/.npmrc
 
       - uses: pnpm/setup@v2
 
